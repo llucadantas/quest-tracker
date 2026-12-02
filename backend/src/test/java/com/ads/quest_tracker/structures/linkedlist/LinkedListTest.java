@@ -11,13 +11,13 @@ import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("Testes Unitários - LinkedList")
+@DisplayName("Testes Unitários - ListaEncadeada")
 class LinkedListTest {
-    private LinkedList<String> list;
+    private ListaEncadeada<String> list;
 
     @BeforeEach
     void setUp() {
-        list = new LinkedList<>();
+        list = new ListaEncadeada<>();
     }
 
     @Nested
@@ -26,18 +26,18 @@ class LinkedListTest {
         @Test
         @DisplayName("Lista recém-criada deve estar vazia e com tamanho zero")
         void shouldBeEmptyInitially() {
-            assertTrue(list.isEmpty());
-            assertEquals(0, list.size());
+            assertTrue(list.estaVazia());
+            assertEquals(0, list.tamanho());
             assertEquals("[]", list.toString());
         }
 
         @Test
         @DisplayName("getFirst e getLast em lista vazia devem lançar NoSuchElementException")
         void shouldThrowNoSuchElementExceptionOnEmptyQueries() {
-            assertThrows(NoSuchElementException.class, () -> list.getFirst());
-            assertThrows(NoSuchElementException.class, () -> list.getLast());
-            assertThrows(NoSuchElementException.class, () -> list.removeFirst());
-            assertThrows(NoSuchElementException.class, () -> list.removeLast());
+            assertThrows(NoSuchElementException.class, () -> list.obterPrimeiro());
+            assertThrows(NoSuchElementException.class, () -> list.obterUltimo());
+            assertThrows(NoSuchElementException.class, () -> list.removerPrimeiro());
+            assertThrows(NoSuchElementException.class, () -> list.removerUltimo());
         }
     }
 
@@ -47,70 +47,70 @@ class LinkedListTest {
         @Test
         @DisplayName("add(T) deve adicionar elementos no final da lista")
         void shouldAddElementsToEnd() {
-            list.add("A");
-            list.add("B");
-            list.add("C");
+            list.adicionar("A");
+            list.adicionar("B");
+            list.adicionar("C");
 
-            assertEquals(3, list.size());
-            assertFalse(list.isEmpty());
-            assertEquals("A", list.getFirst());
-            assertEquals("C", list.getLast());
-            assertEquals("A", list.get(0));
-            assertEquals("B", list.get(1));
-            assertEquals("C", list.get(2));
+            assertEquals(3, list.tamanho());
+            assertFalse(list.estaVazia());
+            assertEquals("A", list.obterPrimeiro());
+            assertEquals("C", list.obterUltimo());
+            assertEquals("A", list.obter(0));
+            assertEquals("B", list.obter(1));
+            assertEquals("C", list.obter(2));
             assertEquals("[A, B, C]", list.toString());
         }
 
         @Test
         @DisplayName("addFirst(T) deve adicionar elementos no início da lista")
         void shouldAddElementsToBeginning() {
-            list.addFirst("C");
-            list.addFirst("B");
-            list.addFirst("A");
+            list.adicionarNoInicio("C");
+            list.adicionarNoInicio("B");
+            list.adicionarNoInicio("A");
 
-            assertEquals(3, list.size());
-            assertEquals("A", list.getFirst());
-            assertEquals("C", list.getLast());
+            assertEquals(3, list.tamanho());
+            assertEquals("A", list.obterPrimeiro());
+            assertEquals("C", list.obterUltimo());
             assertEquals("[A, B, C]", list.toString());
         }
 
         @Test
         @DisplayName("add(index, T) deve inserir no início, meio e fim corretamente")
         void shouldAddAtIndexCorrectly() {
-            list.add(0, "B");
-            list.add(0, "A");
-            list.add(2, "D");
-            list.add(2, "C");
+            list.adicionar(0, "B");
+            list.adicionar(0, "A");
+            list.adicionar(2, "D");
+            list.adicionar(2, "C");
 
-            assertEquals(4, list.size());
-            assertEquals("A", list.get(0));
-            assertEquals("B", list.get(1));
-            assertEquals("C", list.get(2));
-            assertEquals("D", list.get(3));
-            assertEquals("D", list.getLast());
+            assertEquals(4, list.tamanho());
+            assertEquals("A", list.obter(0));
+            assertEquals("B", list.obter(1));
+            assertEquals("C", list.obter(2));
+            assertEquals("D", list.obter(3));
+            assertEquals("D", list.obterUltimo());
         }
 
         @Test
         @DisplayName("add(index, T) deve lançar IndexOutOfBoundsException para índices inválidos")
         void shouldThrowExceptionForInvalidAddIndices() {
-            assertThrows(IndexOutOfBoundsException.class, () -> list.add(-1, "X"));
-            assertThrows(IndexOutOfBoundsException.class, () -> list.add(1, "X"));
+            assertThrows(IndexOutOfBoundsException.class, () -> list.adicionar(-1, "X"));
+            assertThrows(IndexOutOfBoundsException.class, () -> list.adicionar(1, "X"));
 
-            list.add("A");
-            assertThrows(IndexOutOfBoundsException.class, () -> list.add(2, "X"));
+            list.adicionar("A");
+            assertThrows(IndexOutOfBoundsException.class, () -> list.adicionar(2, "X"));
         }
 
         @Test
         @DisplayName("Deve permitir inserção e manipulação de elementos nulos")
         void shouldHandleNullElements() {
-            list.add(null);
-            list.addFirst("Inicio");
-            list.add(null);
+            list.adicionar(null);
+            list.adicionarNoInicio("Inicio");
+            list.adicionar(null);
 
-            assertEquals(3, list.size());
-            assertNull(list.get(1));
-            assertTrue(list.contains(null));
-            assertEquals(1, list.indexOf(null));
+            assertEquals(3, list.tamanho());
+            assertNull(list.obter(1));
+            assertTrue(list.contem(null));
+            assertEquals(1, list.indiceDe(null));
         }
     }
 
@@ -120,104 +120,104 @@ class LinkedListTest {
         @Test
         @DisplayName("removeFirst() deve remover e retornar o primeiro elemento")
         void shouldRemoveFirstElement() {
-            list.add("A");
-            list.add("B");
+            list.adicionar("A");
+            list.adicionar("B");
 
-            assertEquals("A", list.removeFirst());
-            assertEquals(1, list.size());
-            assertEquals("B", list.getFirst());
-            assertEquals("B", list.getLast());
+            assertEquals("A", list.removerPrimeiro());
+            assertEquals(1, list.tamanho());
+            assertEquals("B", list.obterPrimeiro());
+            assertEquals("B", list.obterUltimo());
 
-            assertEquals("B", list.removeFirst());
-            assertTrue(list.isEmpty());
-            assertEquals(0, list.size());
+            assertEquals("B", list.removerPrimeiro());
+            assertTrue(list.estaVazia());
+            assertEquals(0, list.tamanho());
         }
 
         @Test
         @DisplayName("removeLast() deve remover e retornar o último elemento")
         void shouldRemoveLastElement() {
-            list.add("A");
-            list.add("B");
-            list.add("C");
+            list.adicionar("A");
+            list.adicionar("B");
+            list.adicionar("C");
 
-            assertEquals("C", list.removeLast());
-            assertEquals(2, list.size());
-            assertEquals("B", list.getLast());
+            assertEquals("C", list.removerUltimo());
+            assertEquals(2, list.tamanho());
+            assertEquals("B", list.obterUltimo());
 
-            assertEquals("B", list.removeLast());
-            assertEquals(1, list.size());
-            assertEquals("A", list.getFirst());
-            assertEquals("A", list.getLast());
+            assertEquals("B", list.removerUltimo());
+            assertEquals(1, list.tamanho());
+            assertEquals("A", list.obterPrimeiro());
+            assertEquals("A", list.obterUltimo());
 
-            assertEquals("A", list.removeLast());
-            assertTrue(list.isEmpty());
+            assertEquals("A", list.removerUltimo());
+            assertTrue(list.estaVazia());
         }
 
         @Test
         @DisplayName("remove(index) deve remover elemento no índice especificado")
         void shouldRemoveAtIndex() {
-            list.add("A");
-            list.add("B");
-            list.add("C");
-            list.add("D");
+            list.adicionar("A");
+            list.adicionar("B");
+            list.adicionar("C");
+            list.adicionar("D");
 
-            assertEquals("B", list.remove(1));
-            assertEquals(3, list.size());
+            assertEquals("B", list.remover(1));
+            assertEquals(3, list.tamanho());
             assertEquals("[A, C, D]", list.toString());
 
-            assertEquals("A", list.remove(0));
-            assertEquals(2, list.size());
+            assertEquals("A", list.remover(0));
+            assertEquals(2, list.tamanho());
 
-            assertEquals("D", list.remove(1));
-            assertEquals(1, list.size());
-            assertEquals("C", list.getFirst());
-            assertEquals("C", list.getLast());
+            assertEquals("D", list.remover(1));
+            assertEquals(1, list.tamanho());
+            assertEquals("C", list.obterPrimeiro());
+            assertEquals("C", list.obterUltimo());
         }
 
         @Test
         @DisplayName("remove(index) deve lançar IndexOutOfBoundsException para índices inválidos")
         void shouldThrowExceptionForInvalidRemoveIndices() {
-            assertThrows(IndexOutOfBoundsException.class, () -> list.remove(0));
+            assertThrows(IndexOutOfBoundsException.class, () -> list.remover(0));
 
-            list.add("A");
-            assertThrows(IndexOutOfBoundsException.class, () -> list.remove(-1));
-            assertThrows(IndexOutOfBoundsException.class, () -> list.remove(1));
+            list.adicionar("A");
+            assertThrows(IndexOutOfBoundsException.class, () -> list.remover(-1));
+            assertThrows(IndexOutOfBoundsException.class, () -> list.remover(1));
         }
 
         @Test
         @DisplayName("remove(T element) deve remover por valor corretamente")
         void shouldRemoveByValue() {
-            assertFalse(list.remove("Inexistente"));
+            assertFalse(list.remover("Inexistente"));
 
-            list.add("A");
-            list.add("B");
-            list.add("C");
-            list.add("B");
+            list.adicionar("A");
+            list.adicionar("B");
+            list.adicionar("C");
+            list.adicionar("B");
 
-            assertTrue(list.remove("B"));
-            assertEquals(3, list.size());
+            assertTrue(list.remover("B"));
+            assertEquals(3, list.tamanho());
             assertEquals("[A, C, B]", list.toString());
 
-            assertTrue(list.remove("A"));
-            assertEquals("C", list.getFirst());
+            assertTrue(list.remover("A"));
+            assertEquals("C", list.obterPrimeiro());
 
-            assertTrue(list.remove("B"));
-            assertEquals("C", list.getLast());
-            assertEquals(1, list.size());
+            assertTrue(list.remover("B"));
+            assertEquals("C", list.obterUltimo());
+            assertEquals(1, list.tamanho());
 
-            assertFalse(list.remove("Z"));
+            assertFalse(list.remover("Z"));
         }
 
         @Test
         @DisplayName("remove(T element) deve remover elemento nulo")
         void shouldRemoveNullElement() {
-            list.add("A");
-            list.add(null);
-            list.add("B");
+            list.adicionar("A");
+            list.adicionar(null);
+            list.adicionar("B");
 
-            assertTrue(list.remove(null));
-            assertEquals(2, list.size());
-            assertFalse(list.contains(null));
+            assertTrue(list.remover(null));
+            assertEquals(2, list.tamanho());
+            assertFalse(list.contem(null));
         }
     }
 
@@ -226,34 +226,34 @@ class LinkedListTest {
     class QueryTests {
         @BeforeEach
         void populate() {
-            list.add("Primeiro");
-            list.add("Segundo");
-            list.add("Terceiro");
+            list.adicionar("Primeiro");
+            list.adicionar("Segundo");
+            list.adicionar("Terceiro");
         }
 
         @Test
         @DisplayName("get(index) deve recuperar elementos em tempo O(n)")
         void shouldGetElementAtIndex() {
-            assertEquals("Primeiro", list.get(0));
-            assertEquals("Segundo", list.get(1));
-            assertEquals("Terceiro", list.get(2));
+            assertEquals("Primeiro", list.obter(0));
+            assertEquals("Segundo", list.obter(1));
+            assertEquals("Terceiro", list.obter(2));
         }
 
         @Test
         @DisplayName("get(index) deve lançar IndexOutOfBoundsException para índices inválidos")
         void shouldThrowExceptionOnInvalidGet() {
-            assertThrows(IndexOutOfBoundsException.class, () -> list.get(-1));
-            assertThrows(IndexOutOfBoundsException.class, () -> list.get(3));
+            assertThrows(IndexOutOfBoundsException.class, () -> list.obter(-1));
+            assertThrows(IndexOutOfBoundsException.class, () -> list.obter(3));
         }
 
         @Test
         @DisplayName("contains(T) e indexOf(T) devem localizar elementos corretamente")
         void shouldFindElementAndIndex() {
-            assertTrue(list.contains("Segundo"));
-            assertEquals(1, list.indexOf("Segundo"));
+            assertTrue(list.contem("Segundo"));
+            assertEquals(1, list.indiceDe("Segundo"));
 
-            assertFalse(list.contains("Inexistente"));
-            assertEquals(-1, list.indexOf("Inexistente"));
+            assertFalse(list.contem("Inexistente"));
+            assertEquals(-1, list.indiceDe("Inexistente"));
         }
     }
 
@@ -263,26 +263,26 @@ class LinkedListTest {
         @Test
         @DisplayName("clear() deve esvaziar a lista e resetar ponteiros")
         void shouldClearList() {
-            list.add("A");
-            list.add("B");
-            list.add("C");
-            assertEquals(3, list.size());
+            list.adicionar("A");
+            list.adicionar("B");
+            list.adicionar("C");
+            assertEquals(3, list.tamanho());
 
-            list.clear();
+            list.limpar();
 
-            assertTrue(list.isEmpty());
-            assertEquals(0, list.size());
+            assertTrue(list.estaVazia());
+            assertEquals(0, list.tamanho());
             assertEquals("[]", list.toString());
-            assertThrows(NoSuchElementException.class, () -> list.getFirst());
-            assertThrows(NoSuchElementException.class, () -> list.getLast());
+            assertThrows(NoSuchElementException.class, () -> list.obterPrimeiro());
+            assertThrows(NoSuchElementException.class, () -> list.obterUltimo());
         }
 
         @Test
         @DisplayName("Deve permitir iteração completa via for-each (Iterable)")
         void shouldSupportForEachIteration() {
-            list.add("1");
-            list.add("2");
-            list.add("3");
+            list.adicionar("1");
+            list.adicionar("2");
+            list.adicionar("3");
 
             List<String> collected = new ArrayList<>();
             for (String item : list) {
@@ -299,26 +299,26 @@ class LinkedListTest {
         @Test
         @DisplayName("Exemplo de utilização com Integer")
         void shouldWorkWithInteger() {
-            LinkedList<Integer> intList = new LinkedList<>();
-            intList.add(10);
-            intList.add(20);
-            intList.addFirst(5);
-            intList.add(2, 15);
+            ListaEncadeada<Integer> intList = new ListaEncadeada<>();
+            intList.adicionar(10);
+            intList.adicionar(20);
+            intList.adicionarNoInicio(5);
+            intList.adicionar(2, 15);
 
-            assertEquals(4, intList.size());
-            assertEquals(5, intList.getFirst());
-            assertEquals(20, intList.getLast());
-            assertEquals(15, intList.get(2));
+            assertEquals(4, intList.tamanho());
+            assertEquals(5, intList.obterPrimeiro());
+            assertEquals(20, intList.obterUltimo());
+            assertEquals(15, intList.obter(2));
 
-            assertTrue(intList.contains(10));
-            assertEquals(1, intList.indexOf(10));
+            assertTrue(intList.contem(10));
+            assertEquals(1, intList.indiceDe(10));
 
-            intList.removeFirst();
-            intList.removeLast();
-            intList.remove(Integer.valueOf(15));
+            intList.removerPrimeiro();
+            intList.removerUltimo();
+            intList.remover(Integer.valueOf(15));
 
-            assertEquals(1, intList.size());
-            assertEquals(10, intList.getFirst());
+            assertEquals(1, intList.tamanho());
+            assertEquals(10, intList.obterPrimeiro());
         }
 
         static class RegistroPersonalizado {
@@ -360,26 +360,26 @@ class LinkedListTest {
         @Test
         @DisplayName("Exemplo de utilização com Objeto Personalizado")
         void shouldWorkWithCustomObject() {
-            LinkedList<RegistroPersonalizado> customList = new LinkedList<>();
+            ListaEncadeada<RegistroPersonalizado> customList = new ListaEncadeada<>();
             RegistroPersonalizado r1 = new RegistroPersonalizado(1, "Configurar Ambiente");
             RegistroPersonalizado r2 = new RegistroPersonalizado(2, "Implementar Estrutura");
             RegistroPersonalizado r3 = new RegistroPersonalizado(3, "Executar Testes");
 
-            customList.add(r1);
-            customList.add(r2);
-            customList.addFirst(r3);
+            customList.adicionar(r1);
+            customList.adicionar(r2);
+            customList.adicionarNoInicio(r3);
 
-            assertEquals(3, customList.size());
-            assertEquals(r3, customList.getFirst());
-            assertEquals(r2, customList.getLast());
+            assertEquals(3, customList.tamanho());
+            assertEquals(r3, customList.obterPrimeiro());
+            assertEquals(r2, customList.obterUltimo());
 
-            assertTrue(customList.contains(new RegistroPersonalizado(2, "Implementar Estrutura")));
-            assertEquals(2, customList.indexOf(new RegistroPersonalizado(2, "Implementar Estrutura")));
+            assertTrue(customList.contem(new RegistroPersonalizado(2, "Implementar Estrutura")));
+            assertEquals(2, customList.indiceDe(new RegistroPersonalizado(2, "Implementar Estrutura")));
 
-            assertTrue(customList.remove(new RegistroPersonalizado(1, "Configurar Ambiente")));
-            assertEquals(2, customList.size());
-            assertEquals(r3, customList.get(0));
-            assertEquals(r2, customList.get(1));
+            assertTrue(customList.remover(new RegistroPersonalizado(1, "Configurar Ambiente")));
+            assertEquals(2, customList.tamanho());
+            assertEquals(r3, customList.obter(0));
+            assertEquals(r2, customList.obter(1));
         }
     }
 }

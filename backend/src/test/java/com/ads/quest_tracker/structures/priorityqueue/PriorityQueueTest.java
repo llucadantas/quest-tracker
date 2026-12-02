@@ -1,7 +1,7 @@
 package com.ads.quest_tracker.structures.priorityqueue;
 
-import com.ads.quest_tracker.model.Priority;
-import com.ads.quest_tracker.model.Task;
+import com.ads.quest_tracker.model.Prioridade;
+import com.ads.quest_tracker.model.Tarefa;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -15,13 +15,13 @@ import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("Testes Unitários - PriorityQueue")
+@DisplayName("Testes Unitários - FilaDePrioridade")
 class PriorityQueueTest {
-    private PriorityQueue<Integer> queue;
+    private FilaDePrioridade<Integer> queue;
 
     @BeforeEach
     void setUp() {
-        queue = new PriorityQueue<>();
+        queue = new FilaDePrioridade<>();
     }
 
     @Nested
@@ -30,33 +30,33 @@ class PriorityQueueTest {
         @Test
         @DisplayName("Fila recém-criada deve estar vazia com tamanho zero")
         void shouldInitializeEmptyQueue() {
-            assertTrue(queue.isEmpty());
-            assertEquals(0, queue.size());
-            assertTrue(queue.list().isEmpty());
+            assertTrue(queue.estaVazia());
+            assertEquals(0, queue.tamanho());
+            assertTrue(queue.listar().isEmpty());
             assertEquals("[]", queue.toString());
-            assertTrue(queue.isValidMaxHeap());
+            assertTrue(queue.ehMaxHeapValido());
         }
 
         @Test
         @DisplayName("peek e remove em fila vazia devem lançar NoSuchElementException")
         void shouldThrowNoSuchElementExceptionWhenEmpty() {
-            assertThrows(NoSuchElementException.class, () -> queue.peek());
-            assertThrows(NoSuchElementException.class, () -> queue.remove());
+            assertThrows(NoSuchElementException.class, () -> queue.espiar());
+            assertThrows(NoSuchElementException.class, () -> queue.remover());
         }
 
         @Test
         @DisplayName("Deve rejeitar Comparator nulo e elementos nulos")
         void shouldRejectNullComparatorAndNullElements() {
-            assertThrows(NullPointerException.class, () -> new PriorityQueue<Integer>(null));
-            assertThrows(NullPointerException.class, () -> queue.insert(null));
+            assertThrows(NullPointerException.class, () -> new FilaDePrioridade<Integer>(null));
+            assertThrows(NullPointerException.class, () -> queue.inserir(null));
         }
 
         @Test
         @DisplayName("Deve lançar ClassCastException se elemento não implementar Comparable e não houver Comparator")
         void shouldThrowExceptionWhenNotComparable() {
             class NonComparableItem {}
-            PriorityQueue<NonComparableItem> invalidQueue = new PriorityQueue<>();
-            assertThrows(ClassCastException.class, () -> invalidQueue.insert(new NonComparableItem()));
+            FilaDePrioridade<NonComparableItem> invalidQueue = new FilaDePrioridade<>();
+            assertThrows(ClassCastException.class, () -> invalidQueue.inserir(new NonComparableItem()));
         }
     }
 
@@ -66,19 +66,19 @@ class PriorityQueueTest {
         @Test
         @DisplayName("Deve manter o elemento de maior prioridade na raiz e consultar sem remover via peek")
         void shouldMaintainMaxAtRootAndPeekWithoutRemoving() {
-            queue.insert(10);
-            assertEquals(10, queue.peek());
+            queue.inserir(10);
+            assertEquals(10, queue.espiar());
 
-            queue.insert(50);
-            assertEquals(50, queue.peek());
+            queue.inserir(50);
+            assertEquals(50, queue.espiar());
 
-            queue.insert(30);
-            assertEquals(50, queue.peek());
-            assertEquals(3, queue.size());
-            assertTrue(queue.isValidMaxHeap());
+            queue.inserir(30);
+            assertEquals(50, queue.espiar());
+            assertEquals(3, queue.tamanho());
+            assertTrue(queue.ehMaxHeapValido());
 
-            assertEquals(50, queue.peek());
-            assertEquals(3, queue.size());
+            assertEquals(50, queue.espiar());
+            assertEquals(3, queue.tamanho());
         }
 
         @Test
@@ -86,91 +86,91 @@ class PriorityQueueTest {
         void shouldRemoveInDescendingPriorityOrder() {
             int[] values = {15, 42, 7, 99, 23, 64, 3, 81};
             for (int value : values) {
-                queue.insert(value);
-                assertTrue(queue.isValidMaxHeap());
+                queue.inserir(value);
+                assertTrue(queue.ehMaxHeapValido());
             }
 
             List<Integer> removed = new ArrayList<>();
-            while (!queue.isEmpty()) {
-                removed.add(queue.remove());
-                assertTrue(queue.isValidMaxHeap());
+            while (!queue.estaVazia()) {
+                removed.add(queue.remover());
+                assertTrue(queue.ehMaxHeapValido());
             }
 
             assertEquals(List.of(99, 81, 64, 42, 23, 15, 7, 3), removed);
-            assertTrue(queue.isEmpty());
-            assertEquals(0, queue.size());
+            assertTrue(queue.estaVazia());
+            assertEquals(0, queue.tamanho());
         }
 
         @Test
         @DisplayName("Deve funcionar com Comparator customizado para tarefas e respeitar prioridade")
         void shouldOrderTasksByPriorityWithComparator() {
-            PriorityQueue<Task> taskQueue = new PriorityQueue<>(
-                    Comparator.comparingInt(task -> task.getPriority().getLevel())
+            FilaDePrioridade<Tarefa> taskQueue = new FilaDePrioridade<>(
+                    Comparator.comparingInt(task -> task.obterPrioridade().obterNivel())
             );
 
-            Task low = new Task(1L, "Documentar", Priority.LOW);
-            Task urgent = new Task(2L, "Corrigir crash", Priority.URGENT);
-            Task medium = new Task(3L, "Refatorar", Priority.MEDIUM);
-            Task high = new Task(4L, "Revisar PR", Priority.HIGH);
+            Tarefa low = new Tarefa(1L, "Documentar", Prioridade.LOW);
+            Tarefa urgent = new Tarefa(2L, "Corrigir crash", Prioridade.URGENT);
+            Tarefa medium = new Tarefa(3L, "Refatorar", Prioridade.MEDIUM);
+            Tarefa high = new Tarefa(4L, "Revisar PR", Prioridade.HIGH);
 
-            taskQueue.insert(low);
-            taskQueue.insert(medium);
-            taskQueue.insert(urgent);
-            taskQueue.insert(high);
+            taskQueue.inserir(low);
+            taskQueue.inserir(medium);
+            taskQueue.inserir(urgent);
+            taskQueue.inserir(high);
 
-            assertEquals(urgent, taskQueue.peek());
-            assertEquals(urgent, taskQueue.remove());
-            assertEquals(high, taskQueue.remove());
-            assertEquals(medium, taskQueue.remove());
-            assertEquals(low, taskQueue.remove());
-            assertTrue(taskQueue.isEmpty());
+            assertEquals(urgent, taskQueue.espiar());
+            assertEquals(urgent, taskQueue.remover());
+            assertEquals(high, taskQueue.remover());
+            assertEquals(medium, taskQueue.remover());
+            assertEquals(low, taskQueue.remover());
+            assertTrue(taskQueue.estaVazia());
         }
 
         @Test
         @DisplayName("Deve preservar ordem de entrada (FIFO) em caso de empate de prioridades")
         void shouldPreserveInsertionOrderOnEqualPriorities() {
-            PriorityQueue<Task> taskQueue = new PriorityQueue<>(
-                    Comparator.comparingInt(task -> task.getPriority().getLevel())
+            FilaDePrioridade<Tarefa> taskQueue = new FilaDePrioridade<>(
+                    Comparator.comparingInt(task -> task.obterPrioridade().obterNivel())
             );
 
-            Task t1 = new Task(1L, "Alta 1", Priority.HIGH);
-            Task t2 = new Task(2L, "Media 1", Priority.MEDIUM);
-            Task t3 = new Task(3L, "Alta 2", Priority.HIGH);
-            Task t4 = new Task(4L, "Alta 3", Priority.HIGH);
-            Task t5 = new Task(5L, "Urgente 1", Priority.URGENT);
-            Task t6 = new Task(6L, "Alta 4", Priority.HIGH);
+            Tarefa t1 = new Tarefa(1L, "Alta 1", Prioridade.HIGH);
+            Tarefa t2 = new Tarefa(2L, "Media 1", Prioridade.MEDIUM);
+            Tarefa t3 = new Tarefa(3L, "Alta 2", Prioridade.HIGH);
+            Tarefa t4 = new Tarefa(4L, "Alta 3", Prioridade.HIGH);
+            Tarefa t5 = new Tarefa(5L, "Urgente 1", Prioridade.URGENT);
+            Tarefa t6 = new Tarefa(6L, "Alta 4", Prioridade.HIGH);
 
-            taskQueue.insert(t1);
-            taskQueue.insert(t2);
-            taskQueue.insert(t3);
-            taskQueue.insert(t4);
-            taskQueue.insert(t5);
-            taskQueue.insert(t6);
+            taskQueue.inserir(t1);
+            taskQueue.inserir(t2);
+            taskQueue.inserir(t3);
+            taskQueue.inserir(t4);
+            taskQueue.inserir(t5);
+            taskQueue.inserir(t6);
 
-            assertTrue(taskQueue.isValidMaxHeap());
-            assertEquals(t5, taskQueue.remove());
-            assertEquals(t1, taskQueue.remove());
-            assertEquals(t3, taskQueue.remove());
-            assertEquals(t4, taskQueue.remove());
-            assertEquals(t6, taskQueue.remove());
-            assertEquals(t2, taskQueue.remove());
+            assertTrue(taskQueue.ehMaxHeapValido());
+            assertEquals(t5, taskQueue.remover());
+            assertEquals(t1, taskQueue.remover());
+            assertEquals(t3, taskQueue.remover());
+            assertEquals(t4, taskQueue.remover());
+            assertEquals(t6, taskQueue.remover());
+            assertEquals(t2, taskQueue.remover());
         }
 
         @Test
         @DisplayName("list deve retornar elementos ordenados por prioridade sem modificar o Heap original")
         void shouldListWithoutModifyingHeap() {
-            queue.insert(20);
-            queue.insert(5);
-            queue.insert(40);
-            queue.insert(15);
+            queue.inserir(20);
+            queue.inserir(5);
+            queue.inserir(40);
+            queue.inserir(15);
 
-            List<Integer> listed = queue.list();
+            List<Integer> listed = queue.listar();
             assertEquals(List.of(40, 20, 15, 5), listed);
             assertThrows(UnsupportedOperationException.class, () -> listed.add(99));
 
-            assertEquals(4, queue.size());
-            assertEquals(40, queue.peek());
-            assertTrue(queue.isValidMaxHeap());
+            assertEquals(4, queue.tamanho());
+            assertEquals(40, queue.espiar());
+            assertTrue(queue.ehMaxHeapValido());
         }
     }
 
@@ -180,7 +180,7 @@ class PriorityQueueTest {
         @Test
         @DisplayName("Deve redimensionar array dinamicamente ao ultrapassar capacidade inicial")
         void shouldResizeDynamicallyAndPreserveHeapInvariant() {
-            int initialCapacity = queue.capacity();
+            int initialCapacity = queue.capacidade();
             int totalElements = 200;
 
             List<Integer> input = new ArrayList<>();
@@ -190,41 +190,41 @@ class PriorityQueueTest {
             Collections.shuffle(input);
 
             for (Integer value : input) {
-                queue.insert(value);
-                assertTrue(queue.isValidMaxHeap());
+                queue.inserir(value);
+                assertTrue(queue.ehMaxHeapValido());
             }
 
-            assertTrue(queue.capacity() > initialCapacity);
-            assertEquals(totalElements, queue.size());
+            assertTrue(queue.capacidade() > initialCapacity);
+            assertEquals(totalElements, queue.tamanho());
 
             for (int expected = totalElements; expected >= 1; expected--) {
-                assertEquals(expected, queue.remove());
-                assertTrue(queue.isValidMaxHeap());
+                assertEquals(expected, queue.remover());
+                assertTrue(queue.ehMaxHeapValido());
             }
 
-            assertTrue(queue.isEmpty());
+            assertTrue(queue.estaVazia());
         }
 
         @Test
         @DisplayName("Deve manter invariante após inserções e remoções intercaladas e clear")
         void shouldHandleInterleavedOperationsAndClear() {
-            queue.insert(10);
-            queue.insert(30);
-            queue.insert(20);
-            assertEquals(30, queue.remove());
+            queue.inserir(10);
+            queue.inserir(30);
+            queue.inserir(20);
+            assertEquals(30, queue.remover());
 
-            queue.insert(50);
-            queue.insert(25);
-            assertEquals(50, queue.peek());
-            assertTrue(queue.isValidMaxHeap());
+            queue.inserir(50);
+            queue.inserir(25);
+            assertEquals(50, queue.espiar());
+            assertTrue(queue.ehMaxHeapValido());
 
-            queue.clear();
-            assertTrue(queue.isEmpty());
-            assertEquals(0, queue.size());
-            assertThrows(NoSuchElementException.class, () -> queue.peek());
+            queue.limpar();
+            assertTrue(queue.estaVazia());
+            assertEquals(0, queue.tamanho());
+            assertThrows(NoSuchElementException.class, () -> queue.espiar());
 
-            queue.insert(5);
-            assertEquals(5, queue.remove());
+            queue.inserir(5);
+            assertEquals(5, queue.remover());
         }
     }
 }

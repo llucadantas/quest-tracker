@@ -9,37 +9,37 @@ import java.util.Comparator;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("Testes Unitários - AVLTree")
+@DisplayName("Testes Unitários - ArvoreAVL")
 class AVLTreeTest {
-    private AVLTree<Integer> tree;
+    private ArvoreAVL<Integer> tree;
 
     @BeforeEach
     void setUp() {
-        tree = new AVLTree<>();
+        tree = new ArvoreAVL<>();
     }
 
-    private <T> void assertAVLInvariants(AVLTree<T> avlTree) {
-        assertNodeInvariants(avlTree.getRoot(), avlTree);
+    private <T> void assertAVLInvariants(ArvoreAVL<T> avlTree) {
+        assertNodeInvariants(avlTree.obterRaiz(), avlTree);
     }
 
-    private <T> void assertNodeInvariants(AVLNode<T> node, AVLTree<T> avlTree) {
+    private <T> void assertNodeInvariants(NoAVL<T> node, ArvoreAVL<T> avlTree) {
         if (node == null) {
             return;
         }
 
-        int leftHeight = avlTree.getNodeHeight(node.getLeft());
-        int rightHeight = avlTree.getNodeHeight(node.getRight());
+        int leftHeight = avlTree.obterAlturaNo(node.obterEsquerdo());
+        int rightHeight = avlTree.obterAlturaNo(node.obterDireito());
         int expectedHeight = 1 + Math.max(leftHeight, rightHeight);
 
-        assertEquals(expectedHeight, node.getHeight(),
-                "Altura do nó " + node.getValue() + " inconsistente.");
+        assertEquals(expectedHeight, node.obterAltura(),
+                "Altura do nó " + node.obterValor() + " inconsistente.");
 
-        int balanceFactor = avlTree.getBalanceFactor(node);
+        int balanceFactor = avlTree.obterFatorBalanceamento(node);
         assertTrue(balanceFactor >= -1 && balanceFactor <= 1,
-                "Fator de balanceamento do nó " + node.getValue() + " violado: " + balanceFactor);
+                "Fator de balanceamento do nó " + node.obterValor() + " violado: " + balanceFactor);
 
-        assertNodeInvariants(node.getLeft(), avlTree);
-        assertNodeInvariants(node.getRight(), avlTree);
+        assertNodeInvariants(node.obterEsquerdo(), avlTree);
+        assertNodeInvariants(node.obterDireito(), avlTree);
     }
 
     @Nested
@@ -48,38 +48,38 @@ class AVLTreeTest {
         @Test
         @DisplayName("Árvore recém-criada deve estar vazia com tamanho e altura zero")
         void shouldInitializeEmptyTree() {
-            assertTrue(tree.isEmpty());
-            assertEquals(0, tree.size());
-            assertEquals(0, tree.height());
-            assertNull(tree.getRoot());
+            assertTrue(tree.estaVazia());
+            assertEquals(0, tree.tamanho());
+            assertEquals(0, tree.altura());
+            assertNull(tree.obterRaiz());
         }
 
         @Test
         @DisplayName("Deve permitir inicialização com Comparator customizado")
         void shouldInitializeWithCustomComparator() {
-            AVLTree<String> customTree = new AVLTree<>(Comparator.reverseOrder());
-            assertTrue(customTree.isEmpty());
+            ArvoreAVL<String> customTree = new ArvoreAVL<>(Comparator.reverseOrder());
+            assertTrue(customTree.estaVazia());
 
-            customTree.insert("alpha");
-            customTree.insert("beta");
+            customTree.inserir("alpha");
+            customTree.inserir("beta");
 
-            assertEquals("alpha", customTree.getRoot().getValue());
-            assertEquals("beta", customTree.getRoot().getLeft().getValue());
+            assertEquals("alpha", customTree.obterRaiz().obterValor());
+            assertEquals("beta", customTree.obterRaiz().obterEsquerdo().obterValor());
             assertAVLInvariants(customTree);
         }
 
         @Test
         @DisplayName("Deve rejeitar inicialização com Comparator nulo")
         void shouldThrowExceptionWhenComparatorIsNull() {
-            assertThrows(NullPointerException.class, () -> new AVLTree<Integer>(null));
+            assertThrows(NullPointerException.class, () -> new ArvoreAVL<Integer>(null));
         }
 
         @Test
         @DisplayName("Deve lançar ClassCastException se elemento não implementar Comparable e não houver Comparator")
         void shouldThrowExceptionWhenElementNotComparable() {
             class ObjetoNaoComparavel {}
-            AVLTree<ObjetoNaoComparavel> invalidTree = new AVLTree<>();
-            assertThrows(ClassCastException.class, () -> invalidTree.insert(new ObjetoNaoComparavel()));
+            ArvoreAVL<ObjetoNaoComparavel> invalidTree = new ArvoreAVL<>();
+            assertThrows(ClassCastException.class, () -> invalidTree.inserir(new ObjetoNaoComparavel()));
         }
     }
 
@@ -89,50 +89,50 @@ class AVLTreeTest {
         @Test
         @DisplayName("Deve inserir o primeiro elemento como raiz com altura 1")
         void shouldInsertRootElement() {
-            boolean inserted = tree.insert(50);
+            boolean inserted = tree.inserir(50);
 
             assertTrue(inserted);
-            assertFalse(tree.isEmpty());
-            assertEquals(1, tree.size());
-            assertEquals(1, tree.height());
-            assertNotNull(tree.getRoot());
-            assertEquals(50, tree.getRoot().getValue());
+            assertFalse(tree.estaVazia());
+            assertEquals(1, tree.tamanho());
+            assertEquals(1, tree.altura());
+            assertNotNull(tree.obterRaiz());
+            assertEquals(50, tree.obterRaiz().obterValor());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Deve inserir múltiplos elementos respeitando as propriedades de ordenação")
         void shouldInsertMultipleElements() {
-            assertTrue(tree.insert(50));
-            assertTrue(tree.insert(30));
-            assertTrue(tree.insert(70));
+            assertTrue(tree.inserir(50));
+            assertTrue(tree.inserir(30));
+            assertTrue(tree.inserir(70));
 
-            assertEquals(3, tree.size());
-            assertEquals(50, tree.getRoot().getValue());
-            assertEquals(30, tree.getRoot().getLeft().getValue());
-            assertEquals(70, tree.getRoot().getRight().getValue());
-            assertEquals(2, tree.height());
+            assertEquals(3, tree.tamanho());
+            assertEquals(50, tree.obterRaiz().obterValor());
+            assertEquals(30, tree.obterRaiz().obterEsquerdo().obterValor());
+            assertEquals(70, tree.obterRaiz().obterDireito().obterValor());
+            assertEquals(2, tree.altura());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Deve rejeitar elementos duplicados retornando false sem alterar o tamanho")
         void shouldRejectDuplicates() {
-            assertTrue(tree.insert(50));
-            assertTrue(tree.insert(30));
-            assertEquals(2, tree.size());
+            assertTrue(tree.inserir(50));
+            assertTrue(tree.inserir(30));
+            assertEquals(2, tree.tamanho());
 
-            assertFalse(tree.insert(50));
-            assertFalse(tree.insert(30));
+            assertFalse(tree.inserir(50));
+            assertFalse(tree.inserir(30));
 
-            assertEquals(2, tree.size());
+            assertEquals(2, tree.tamanho());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Deve lançar NullPointerException ao tentar inserir valor nulo")
         void shouldThrowExceptionOnNullInsert() {
-            assertThrows(NullPointerException.class, () -> tree.insert(null));
+            assertThrows(NullPointerException.class, () -> tree.inserir(null));
         }
     }
 
@@ -141,34 +141,34 @@ class AVLTreeTest {
     class SearchTests {
         @BeforeEach
         void populateTree() {
-            tree.insert(50);
-            tree.insert(25);
-            tree.insert(75);
-            tree.insert(10);
-            tree.insert(30);
+            tree.inserir(50);
+            tree.inserir(25);
+            tree.inserir(75);
+            tree.inserir(10);
+            tree.inserir(30);
         }
 
         @Test
         @DisplayName("Deve encontrar elemento existente usando search e contains")
         void shouldFindExistingElement() {
-            assertEquals(25, tree.search(25));
-            assertTrue(tree.contains(25));
-            assertEquals(75, tree.search(75));
-            assertTrue(tree.contains(75));
+            assertEquals(25, tree.buscar(25));
+            assertTrue(tree.contem(25));
+            assertEquals(75, tree.buscar(75));
+            assertTrue(tree.contem(75));
         }
 
         @Test
         @DisplayName("Deve retornar null e false para elemento inexistente")
         void shouldReturnNullForNonExistingElement() {
-            assertNull(tree.search(999));
-            assertFalse(tree.contains(999));
+            assertNull(tree.buscar(999));
+            assertFalse(tree.contem(999));
         }
 
         @Test
         @DisplayName("Deve lançar NullPointerException ao buscar elemento nulo")
         void shouldThrowExceptionOnNullSearch() {
-            assertThrows(NullPointerException.class, () -> tree.search(null));
-            assertThrows(NullPointerException.class, () -> tree.contains(null));
+            assertThrows(NullPointerException.class, () -> tree.buscar(null));
+            assertThrows(NullPointerException.class, () -> tree.contem(null));
         }
     }
 
@@ -178,109 +178,109 @@ class AVLTreeTest {
         @Test
         @DisplayName("Deve retornar false ao tentar remover de árvore vazia")
         void shouldReturnFalseWhenDeletingFromEmptyTree() {
-            assertFalse(tree.delete(10));
-            assertEquals(0, tree.size());
+            assertFalse(tree.remover(10));
+            assertEquals(0, tree.tamanho());
         }
 
         @Test
         @DisplayName("Deve retornar false ao tentar remover elemento inexistente")
         void shouldReturnFalseWhenElementNotFound() {
-            tree.insert(50);
-            tree.insert(30);
+            tree.inserir(50);
+            tree.inserir(30);
 
-            assertFalse(tree.delete(100));
-            assertEquals(2, tree.size());
+            assertFalse(tree.remover(100));
+            assertEquals(2, tree.tamanho());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Caso 1: Deve remover nó folha corretamente")
         void shouldDeleteLeafNode() {
-            tree.insert(50);
-            tree.insert(20);
-            tree.insert(80);
+            tree.inserir(50);
+            tree.inserir(20);
+            tree.inserir(80);
 
-            assertTrue(tree.delete(20));
-            assertEquals(2, tree.size());
-            assertFalse(tree.contains(20));
-            assertNull(tree.getRoot().getLeft());
+            assertTrue(tree.remover(20));
+            assertEquals(2, tree.tamanho());
+            assertFalse(tree.contem(20));
+            assertNull(tree.obterRaiz().obterEsquerdo());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Caso 2: Deve remover nó com 1 filho à esquerda")
         void shouldDeleteNodeWithLeftChildOnly() {
-            tree.insert(50);
-            tree.insert(25);
-            tree.insert(75);
-            tree.insert(10);
+            tree.inserir(50);
+            tree.inserir(25);
+            tree.inserir(75);
+            tree.inserir(10);
 
-            assertTrue(tree.delete(25));
-            assertEquals(3, tree.size());
-            assertFalse(tree.contains(25));
-            assertEquals(10, tree.getRoot().getLeft().getValue());
+            assertTrue(tree.remover(25));
+            assertEquals(3, tree.tamanho());
+            assertFalse(tree.contem(25));
+            assertEquals(10, tree.obterRaiz().obterEsquerdo().obterValor());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Caso 2: Deve remover nó com 1 filho à direita")
         void shouldDeleteNodeWithRightChildOnly() {
-            tree.insert(50);
-            tree.insert(25);
-            tree.insert(75);
-            tree.insert(85);
+            tree.inserir(50);
+            tree.inserir(25);
+            tree.inserir(75);
+            tree.inserir(85);
 
-            assertTrue(tree.delete(75));
-            assertEquals(3, tree.size());
-            assertFalse(tree.contains(75));
-            assertEquals(85, tree.getRoot().getRight().getValue());
+            assertTrue(tree.remover(75));
+            assertEquals(3, tree.tamanho());
+            assertFalse(tree.contem(75));
+            assertEquals(85, tree.obterRaiz().obterDireito().obterValor());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Caso 3: Deve remover nó com 2 filhos substituindo pelo sucessor in-order")
         void shouldDeleteNodeWithTwoChildrenUsingSuccessor() {
-            tree.insert(50);
-            tree.insert(25);
-            tree.insert(75);
-            tree.insert(60);
-            tree.insert(85);
-            tree.insert(65);
+            tree.inserir(50);
+            tree.inserir(25);
+            tree.inserir(75);
+            tree.inserir(60);
+            tree.inserir(85);
+            tree.inserir(65);
 
-            assertTrue(tree.delete(75));
-            assertEquals(5, tree.size());
-            assertFalse(tree.contains(75));
-            assertTrue(tree.contains(60));
-            assertTrue(tree.contains(85));
-            assertTrue(tree.contains(65));
+            assertTrue(tree.remover(75));
+            assertEquals(5, tree.tamanho());
+            assertFalse(tree.contem(75));
+            assertTrue(tree.contem(60));
+            assertTrue(tree.contem(85));
+            assertTrue(tree.contem(65));
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Deve remover a raiz com sucesso e atualizar estrutura")
         void shouldDeleteRootNode() {
-            tree.insert(50);
-            tree.insert(25);
-            tree.insert(75);
+            tree.inserir(50);
+            tree.inserir(25);
+            tree.inserir(75);
 
-            assertTrue(tree.delete(50));
-            assertEquals(2, tree.size());
-            assertFalse(tree.contains(50));
+            assertTrue(tree.remover(50));
+            assertEquals(2, tree.tamanho());
+            assertFalse(tree.contem(50));
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Alias remove(T) deve funcionar de forma equivalente a delete(T)")
         void shouldSupportRemoveAlias() {
-            tree.insert(100);
-            assertTrue(tree.remove(100));
-            assertTrue(tree.isEmpty());
+            tree.inserir(100);
+            assertTrue(tree.remover(100));
+            assertTrue(tree.estaVazia());
         }
 
         @Test
         @DisplayName("Deve lançar NullPointerException ao tentar remover valor nulo")
         void shouldThrowExceptionOnNullDelete() {
-            assertThrows(NullPointerException.class, () -> tree.delete(null));
+            assertThrows(NullPointerException.class, () -> tree.remover(null));
         }
     }
 
@@ -290,124 +290,124 @@ class AVLTreeTest {
         @Test
         @DisplayName("Caso LL: Rotação Simples à Direita na Inserção")
         void shouldExecuteRightRotationLLOnInsert() {
-            tree.insert(30);
-            tree.insert(20);
-            tree.insert(10);
+            tree.inserir(30);
+            tree.inserir(20);
+            tree.inserir(10);
 
-            assertEquals(20, tree.getRoot().getValue());
-            assertEquals(10, tree.getRoot().getLeft().getValue());
-            assertEquals(30, tree.getRoot().getRight().getValue());
-            assertEquals(2, tree.height());
+            assertEquals(20, tree.obterRaiz().obterValor());
+            assertEquals(10, tree.obterRaiz().obterEsquerdo().obterValor());
+            assertEquals(30, tree.obterRaiz().obterDireito().obterValor());
+            assertEquals(2, tree.altura());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Caso RR: Rotação Simples à Esquerda na Inserção")
         void shouldExecuteLeftRotationRROnInsert() {
-            tree.insert(10);
-            tree.insert(20);
-            tree.insert(30);
+            tree.inserir(10);
+            tree.inserir(20);
+            tree.inserir(30);
 
-            assertEquals(20, tree.getRoot().getValue());
-            assertEquals(10, tree.getRoot().getLeft().getValue());
-            assertEquals(30, tree.getRoot().getRight().getValue());
-            assertEquals(2, tree.height());
+            assertEquals(20, tree.obterRaiz().obterValor());
+            assertEquals(10, tree.obterRaiz().obterEsquerdo().obterValor());
+            assertEquals(30, tree.obterRaiz().obterDireito().obterValor());
+            assertEquals(2, tree.altura());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Caso LR: Rotação Dupla Esquerda-Direita na Inserção")
         void shouldExecuteDoubleRotationLROnInsert() {
-            tree.insert(30);
-            tree.insert(10);
-            tree.insert(20);
+            tree.inserir(30);
+            tree.inserir(10);
+            tree.inserir(20);
 
-            assertEquals(20, tree.getRoot().getValue());
-            assertEquals(10, tree.getRoot().getLeft().getValue());
-            assertEquals(30, tree.getRoot().getRight().getValue());
-            assertEquals(2, tree.height());
+            assertEquals(20, tree.obterRaiz().obterValor());
+            assertEquals(10, tree.obterRaiz().obterEsquerdo().obterValor());
+            assertEquals(30, tree.obterRaiz().obterDireito().obterValor());
+            assertEquals(2, tree.altura());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Caso RL: Rotação Dupla Direita-Esquerda na Inserção")
         void shouldExecuteDoubleRotationRLOnInsert() {
-            tree.insert(10);
-            tree.insert(30);
-            tree.insert(20);
+            tree.inserir(10);
+            tree.inserir(30);
+            tree.inserir(20);
 
-            assertEquals(20, tree.getRoot().getValue());
-            assertEquals(10, tree.getRoot().getLeft().getValue());
-            assertEquals(30, tree.getRoot().getRight().getValue());
-            assertEquals(2, tree.height());
+            assertEquals(20, tree.obterRaiz().obterValor());
+            assertEquals(10, tree.obterRaiz().obterEsquerdo().obterValor());
+            assertEquals(30, tree.obterRaiz().obterDireito().obterValor());
+            assertEquals(2, tree.altura());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Balanceamento após Remoção gerando Rotação LL")
         void shouldRebalanceAfterDeletionTriggeringLL() {
-            tree.insert(50);
-            tree.insert(30);
-            tree.insert(70);
-            tree.insert(20);
+            tree.inserir(50);
+            tree.inserir(30);
+            tree.inserir(70);
+            tree.inserir(20);
 
-            assertTrue(tree.delete(70));
+            assertTrue(tree.remover(70));
 
-            assertEquals(30, tree.getRoot().getValue());
-            assertEquals(20, tree.getRoot().getLeft().getValue());
-            assertEquals(50, tree.getRoot().getRight().getValue());
-            assertEquals(2, tree.height());
+            assertEquals(30, tree.obterRaiz().obterValor());
+            assertEquals(20, tree.obterRaiz().obterEsquerdo().obterValor());
+            assertEquals(50, tree.obterRaiz().obterDireito().obterValor());
+            assertEquals(2, tree.altura());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Balanceamento após Remoção gerando Rotação RR")
         void shouldRebalanceAfterDeletionTriggeringRR() {
-            tree.insert(50);
-            tree.insert(30);
-            tree.insert(70);
-            tree.insert(80);
+            tree.inserir(50);
+            tree.inserir(30);
+            tree.inserir(70);
+            tree.inserir(80);
 
-            assertTrue(tree.delete(30));
+            assertTrue(tree.remover(30));
 
-            assertEquals(70, tree.getRoot().getValue());
-            assertEquals(50, tree.getRoot().getLeft().getValue());
-            assertEquals(80, tree.getRoot().getRight().getValue());
-            assertEquals(2, tree.height());
+            assertEquals(70, tree.obterRaiz().obterValor());
+            assertEquals(50, tree.obterRaiz().obterEsquerdo().obterValor());
+            assertEquals(80, tree.obterRaiz().obterDireito().obterValor());
+            assertEquals(2, tree.altura());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Balanceamento após Remoção gerando Rotação LR")
         void shouldRebalanceAfterDeletionTriggeringLR() {
-            tree.insert(50);
-            tree.insert(30);
-            tree.insert(70);
-            tree.insert(40);
+            tree.inserir(50);
+            tree.inserir(30);
+            tree.inserir(70);
+            tree.inserir(40);
 
-            assertTrue(tree.delete(70));
+            assertTrue(tree.remover(70));
 
-            assertEquals(40, tree.getRoot().getValue());
-            assertEquals(30, tree.getRoot().getLeft().getValue());
-            assertEquals(50, tree.getRoot().getRight().getValue());
-            assertEquals(2, tree.height());
+            assertEquals(40, tree.obterRaiz().obterValor());
+            assertEquals(30, tree.obterRaiz().obterEsquerdo().obterValor());
+            assertEquals(50, tree.obterRaiz().obterDireito().obterValor());
+            assertEquals(2, tree.altura());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Balanceamento após Remoção gerando Rotação RL")
         void shouldRebalanceAfterDeletionTriggeringRL() {
-            tree.insert(50);
-            tree.insert(30);
-            tree.insert(70);
-            tree.insert(60);
+            tree.inserir(50);
+            tree.inserir(30);
+            tree.inserir(70);
+            tree.inserir(60);
 
-            assertTrue(tree.delete(30));
+            assertTrue(tree.remover(30));
 
-            assertEquals(60, tree.getRoot().getValue());
-            assertEquals(50, tree.getRoot().getLeft().getValue());
-            assertEquals(70, tree.getRoot().getRight().getValue());
-            assertEquals(2, tree.height());
+            assertEquals(60, tree.obterRaiz().obterValor());
+            assertEquals(50, tree.obterRaiz().obterEsquerdo().obterValor());
+            assertEquals(70, tree.obterRaiz().obterDireito().obterValor());
+            assertEquals(2, tree.altura());
             assertAVLInvariants(tree);
         }
 
@@ -415,35 +415,35 @@ class AVLTreeTest {
         @DisplayName("Deve manter a árvore balanceada após inserções massivas sequenciais")
         void shouldMaintainBalanceOnSequentialMassInsertions() {
             for (int i = 1; i <= 63; i++) {
-                assertTrue(tree.insert(i));
+                assertTrue(tree.inserir(i));
             }
 
-            assertEquals(63, tree.size());
-            assertEquals(6, tree.height());
+            assertEquals(63, tree.tamanho());
+            assertEquals(6, tree.altura());
             assertAVLInvariants(tree);
 
             for (int i = 1; i <= 30; i++) {
-                assertTrue(tree.delete(i));
+                assertTrue(tree.remover(i));
                 assertAVLInvariants(tree);
             }
 
-            assertEquals(33, tree.size());
+            assertEquals(33, tree.tamanho());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("Cálculo correto do fator de balanceamento para nós nulos e nós folha")
         void shouldCalculateBalanceFactorCorrectly() {
-            assertEquals(0, tree.getBalanceFactor(null));
+            assertEquals(0, tree.obterFatorBalanceamento(null));
 
-            tree.insert(50);
-            assertEquals(0, tree.getBalanceFactor(tree.getRoot()));
+            tree.inserir(50);
+            assertEquals(0, tree.obterFatorBalanceamento(tree.obterRaiz()));
 
-            tree.insert(30);
-            assertEquals(1, tree.getBalanceFactor(tree.getRoot()));
+            tree.inserir(30);
+            assertEquals(1, tree.obterFatorBalanceamento(tree.obterRaiz()));
 
-            tree.insert(70);
-            assertEquals(0, tree.getBalanceFactor(tree.getRoot()));
+            tree.inserir(70);
+            assertEquals(0, tree.obterFatorBalanceamento(tree.obterRaiz()));
         }
     }
 
@@ -453,40 +453,40 @@ class AVLTreeTest {
         @Test
         @DisplayName("Altura deve ser atualizada corretamente após inserções e remoções")
         void shouldUpdateHeightCorrectly() {
-            assertEquals(0, tree.height());
+            assertEquals(0, tree.altura());
 
-            tree.insert(50);
-            assertEquals(1, tree.height());
+            tree.inserir(50);
+            assertEquals(1, tree.altura());
 
-            tree.insert(30);
-            assertEquals(2, tree.height());
+            tree.inserir(30);
+            assertEquals(2, tree.altura());
 
-            tree.insert(70);
-            assertEquals(2, tree.height());
+            tree.inserir(70);
+            assertEquals(2, tree.altura());
 
-            tree.insert(20);
-            assertEquals(3, tree.height());
+            tree.inserir(20);
+            assertEquals(3, tree.altura());
 
-            tree.delete(20);
-            assertEquals(2, tree.height());
+            tree.remover(20);
+            assertEquals(2, tree.altura());
             assertAVLInvariants(tree);
         }
 
         @Test
         @DisplayName("clear() deve esvaziar a árvore completamente")
         void shouldClearTree() {
-            tree.insert(10);
-            tree.insert(20);
-            tree.insert(30);
-            assertEquals(3, tree.size());
+            tree.inserir(10);
+            tree.inserir(20);
+            tree.inserir(30);
+            assertEquals(3, tree.tamanho());
 
-            tree.clear();
+            tree.limpar();
 
-            assertTrue(tree.isEmpty());
-            assertEquals(0, tree.size());
-            assertEquals(0, tree.height());
-            assertNull(tree.getRoot());
-            assertFalse(tree.contains(10));
+            assertTrue(tree.estaVazia());
+            assertEquals(0, tree.tamanho());
+            assertEquals(0, tree.altura());
+            assertNull(tree.obterRaiz());
+            assertFalse(tree.contem(10));
         }
     }
 
@@ -496,57 +496,57 @@ class AVLTreeTest {
         @Test
         @DisplayName("Percursos em árvore vazia devem retornar listas vazias imutáveis")
         void shouldReturnEmptyListsOnEmptyTree() {
-            assertTrue(tree.inOrder().isEmpty());
-            assertTrue(tree.preOrder().isEmpty());
-            assertTrue(tree.postOrder().isEmpty());
-            assertTrue(tree.levelOrder().isEmpty());
-            assertTrue(tree.getSortedElements().isEmpty());
-            assertNull(tree.min());
-            assertNull(tree.max());
-            assertNull(tree.getRootValue());
+            assertTrue(tree.emOrdem().isEmpty());
+            assertTrue(tree.preOrdem().isEmpty());
+            assertTrue(tree.posOrdem().isEmpty());
+            assertTrue(tree.emNivel().isEmpty());
+            assertTrue(tree.obterElementosOrdenados().isEmpty());
+            assertNull(tree.minimo());
+            assertNull(tree.maximo());
+            assertNull(tree.obterValorRaiz());
         }
 
         @Test
         @DisplayName("Deve executar percursos tradicionais com ordem matemática exata")
         void shouldExecuteAllTraversalsAccurately() {
-            tree.insert(50);
-            tree.insert(20);
-            tree.insert(70);
-            tree.insert(10);
-            tree.insert(30);
-            tree.insert(60);
-            tree.insert(80);
+            tree.inserir(50);
+            tree.inserir(20);
+            tree.inserir(70);
+            tree.inserir(10);
+            tree.inserir(30);
+            tree.inserir(60);
+            tree.inserir(80);
 
-            assertEquals(java.util.List.of(10, 20, 30, 50, 60, 70, 80), tree.inOrder());
+            assertEquals(java.util.List.of(10, 20, 30, 50, 60, 70, 80), tree.emOrdem());
 
-            assertEquals(java.util.List.of(50, 20, 10, 30, 70, 60, 80), tree.preOrder());
+            assertEquals(java.util.List.of(50, 20, 10, 30, 70, 60, 80), tree.preOrdem());
 
-            assertEquals(java.util.List.of(10, 30, 20, 60, 80, 70, 50), tree.postOrder());
+            assertEquals(java.util.List.of(10, 30, 20, 60, 80, 70, 50), tree.posOrdem());
 
-            assertEquals(java.util.List.of(50, 20, 70, 10, 30, 60, 80), tree.levelOrder());
+            assertEquals(java.util.List.of(50, 20, 70, 10, 30, 60, 80), tree.emNivel());
 
-            assertEquals(tree.inOrder(), tree.getSortedElements());
+            assertEquals(tree.emOrdem(), tree.obterElementosOrdenados());
         }
 
         @Test
         @DisplayName("Deve identificar corretamente os extremos (menor, maior e raiz)")
         void shouldIdentifyMinMaxAndRoot() {
-            tree.insert(40);
-            tree.insert(20);
-            tree.insert(60);
-            tree.insert(5);
-            tree.insert(95);
+            tree.inserir(40);
+            tree.inserir(20);
+            tree.inserir(60);
+            tree.inserir(5);
+            tree.inserir(95);
 
-            assertEquals(5, tree.min());
-            assertEquals(95, tree.max());
-            assertEquals(40, tree.getRootValue());
+            assertEquals(5, tree.minimo());
+            assertEquals(95, tree.maximo());
+            assertEquals(40, tree.obterValorRaiz());
         }
 
         @Test
         @DisplayName("Listas retornadas pelos percursos devem ser imutáveis e proteger a árvore")
         void returnedListsShouldBeUnmodifiable() {
-            tree.insert(10);
-            java.util.List<Integer> list = tree.inOrder();
+            tree.inserir(10);
+            java.util.List<Integer> list = tree.emOrdem();
 
             assertThrows(UnsupportedOperationException.class, () -> list.add(999));
         }
@@ -554,24 +554,24 @@ class AVLTreeTest {
         @Test
         @DisplayName("Consultas não devem alterar o tamanho, altura ou estrutura da árvore")
         void queriesShouldNotMutateState() {
-            tree.insert(50);
-            tree.insert(25);
-            tree.insert(75);
+            tree.inserir(50);
+            tree.inserir(25);
+            tree.inserir(75);
 
-            int sizeBefore = tree.size();
-            int heightBefore = tree.height();
+            int sizeBefore = tree.tamanho();
+            int heightBefore = tree.altura();
 
-            tree.inOrder();
-            tree.preOrder();
-            tree.postOrder();
-            tree.levelOrder();
-            tree.min();
-            tree.max();
-            tree.getRootValue();
-            tree.getSortedElements();
+            tree.emOrdem();
+            tree.preOrdem();
+            tree.posOrdem();
+            tree.emNivel();
+            tree.minimo();
+            tree.maximo();
+            tree.obterValorRaiz();
+            tree.obterElementosOrdenados();
 
-            assertEquals(sizeBefore, tree.size());
-            assertEquals(heightBefore, tree.height());
+            assertEquals(sizeBefore, tree.tamanho());
+            assertEquals(heightBefore, tree.altura());
             assertAVLInvariants(tree);
         }
     }

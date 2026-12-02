@@ -1,9 +1,9 @@
 package com.ads.quest_tracker.service;
 
-import com.ads.quest_tracker.model.Priority;
-import com.ads.quest_tracker.model.SubTask;
-import com.ads.quest_tracker.model.Task;
-import com.ads.quest_tracker.model.TaskStatus;
+import com.ads.quest_tracker.model.Prioridade;
+import com.ads.quest_tracker.model.Subtarefa;
+import com.ads.quest_tracker.model.Tarefa;
+import com.ads.quest_tracker.model.StatusTarefa;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -14,41 +14,41 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("Testes de Integração - Fluxo Completo de Services e Estruturas")
 class QuestTrackerIntegrationTest {
     @Test
-    @DisplayName("Deve integrar TaskService (AVLTree), ExecutionQueueService (PriorityQueue) e SubtaskService (LinkedList)")
+    @DisplayName("Deve integrar TarefaService (ArvoreAVL), FilaExecucaoService (FilaDePrioridade) e SubtarefaService (ListaEncadeada)")
     void shouldIntegrateAllServicesAndDataStructures() {
-        TaskService taskService = new TaskService();
-        ExecutionQueueService executionQueueService = new ExecutionQueueService();
-        SubtaskService subtaskService = new SubtaskService();
+        TarefaService taskService = new TarefaService();
+        FilaExecucaoService executionQueueService = new FilaExecucaoService();
+        SubtarefaService subtaskService = new SubtarefaService();
 
-        Task t1 = new Task(30L, "Criar documentação", Priority.LOW);
-        Task t2 = new Task(10L, "Corrigir bug crítico", Priority.URGENT);
-        Task t3 = new Task(20L, "Implementar endpoints", Priority.HIGH);
+        Tarefa t1 = new Tarefa(30L, "Criar documentação", Prioridade.LOW);
+        Tarefa t2 = new Tarefa(10L, "Corrigir bug crítico", Prioridade.URGENT);
+        Tarefa t3 = new Tarefa(20L, "Implementar endpoints", Prioridade.HIGH);
 
-        taskService.registerTask(t1);
-        taskService.registerTask(t2);
-        taskService.registerTask(t3);
+        taskService.cadastrarTarefa(t1);
+        taskService.cadastrarTarefa(t2);
+        taskService.cadastrarTarefa(t3);
 
-        Task foundTask = taskService.findTaskById(20L).orElseThrow();
-        subtaskService.addSubtask(foundTask, new SubTask(1L, "Criar controller"));
-        subtaskService.addSubtask(foundTask, new SubTask(2L, "Validar DTO"));
-        subtaskService.markSubtaskAsCompleted(foundTask, 1L);
+        Tarefa foundTask = taskService.buscarTarefaPorId(20L).orElseThrow();
+        subtaskService.adicionarSubtarefa(foundTask, new Subtarefa(1L, "Criar controller"));
+        subtaskService.adicionarSubtarefa(foundTask, new Subtarefa(2L, "Validar DTO"));
+        subtaskService.marcarSubtarefaComoConcluida(foundTask, 1L);
 
-        assertEquals(2, subtaskService.listSubtasks(foundTask).size());
-        assertEquals(1, subtaskService.listPendingSubtasks(foundTask).size());
+        assertEquals(2, subtaskService.listarSubtarefas(foundTask).size());
+        assertEquals(1, subtaskService.listarSubtarefasPendentes(foundTask).size());
 
-        executionQueueService.enqueueTask(t1);
-        executionQueueService.enqueueTask(t2);
-        executionQueueService.enqueueTask(t3);
+        executionQueueService.enfileirarTarefa(t1);
+        executionQueueService.enfileirarTarefa(t2);
+        executionQueueService.enfileirarTarefa(t3);
 
-        assertEquals(List.of(t2, t3, t1), executionQueueService.listQueuedTasks());
+        assertEquals(List.of(t2, t3, t1), executionQueueService.listarTarefasNaFila());
 
-        Task executedFirst = executionQueueService.executeNextTask();
+        Tarefa executedFirst = executionQueueService.executarProximaTarefa();
         assertEquals(t2, executedFirst);
-        assertEquals(TaskStatus.COMPLETED, taskService.findTaskById(10L).orElseThrow().getStatus());
+        assertEquals(StatusTarefa.COMPLETED, taskService.buscarTarefaPorId(10L).orElseThrow().obterStatus());
 
-        assertEquals(List.of(t3, t1), taskService.listPendingTasks());
+        assertEquals(List.of(t3, t1), taskService.listarTarefasPendentes());
 
-        assertTrue(taskService.removeTask(10L));
-        assertEquals(2, taskService.countTasks());
+        assertTrue(taskService.removerTarefa(10L));
+        assertEquals(2, taskService.contarTarefas());
     }
 }

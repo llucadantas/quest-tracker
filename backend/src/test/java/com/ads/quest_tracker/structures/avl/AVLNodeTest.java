@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("Testes Unitários - AVLNode")
+@DisplayName("Testes Unitários - NoAVL")
 class AVLNodeTest {
 
     @Nested
@@ -16,36 +16,36 @@ class AVLNodeTest {
         @Test
         @DisplayName("Deve inicializar um nó folha com altura 1 e filhos nulos")
         void shouldInitializeLeafNodeWithHeightOneAndNullChildren() {
-            AVLNode<Integer> node = new AVLNode<>(42);
+            NoAVL<Integer> node = new NoAVL<>(42);
 
-            assertEquals(42, node.getValue());
-            assertEquals(1, node.getHeight());
-            assertNull(node.getLeft());
-            assertNull(node.getRight());
-            assertTrue(node.isLeaf());
-            assertFalse(node.hasLeft());
-            assertFalse(node.hasRight());
+            assertEquals(42, node.obterValor());
+            assertEquals(1, node.obterAltura());
+            assertNull(node.obterEsquerdo());
+            assertNull(node.obterDireito());
+            assertTrue(node.ehFolha());
+            assertFalse(node.temEsquerdo());
+            assertFalse(node.temDireito());
         }
 
         @Test
         @DisplayName("Deve inicializar nó com filhos utilizando construtor sobrecarregado")
         void shouldInitializeWithChildren() {
-            AVLNode<Integer> leftChild = new AVLNode<>(10);
-            AVLNode<Integer> rightChild = new AVLNode<>(30);
-            AVLNode<Integer> parent = new AVLNode<>(20, leftChild, rightChild);
+            NoAVL<Integer> leftChild = new NoAVL<>(10);
+            NoAVL<Integer> rightChild = new NoAVL<>(30);
+            NoAVL<Integer> parent = new NoAVL<>(20, leftChild, rightChild);
 
-            assertEquals(20, parent.getValue());
-            assertEquals(leftChild, parent.getLeft());
-            assertEquals(rightChild, parent.getRight());
-            assertFalse(parent.isLeaf());
-            assertTrue(parent.hasLeft());
-            assertTrue(parent.hasRight());
+            assertEquals(20, parent.obterValor());
+            assertEquals(leftChild, parent.obterEsquerdo());
+            assertEquals(rightChild, parent.obterDireito());
+            assertFalse(parent.ehFolha());
+            assertTrue(parent.temEsquerdo());
+            assertTrue(parent.temDireito());
         }
 
         @Test
         @DisplayName("Deve lançar NullPointerException ao instanciar nó com valor nulo")
         void shouldThrowExceptionWhenValueIsNull() {
-            assertThrows(NullPointerException.class, () -> new AVLNode<>(null));
+            assertThrows(NullPointerException.class, () -> new NoAVL<>(null));
         }
     }
 
@@ -56,53 +56,53 @@ class AVLNodeTest {
         @Test
         @DisplayName("Deve alterar e recuperar valor corretamente")
         void shouldSetAndGetValue() {
-            AVLNode<String> node = new AVLNode<>("inicial");
-            node.setValue("atualizado");
+            NoAVL<String> node = new NoAVL<>("inicial");
+            node.definirValor("atualizado");
 
-            assertEquals("atualizado", node.getValue());
+            assertEquals("atualizado", node.obterValor());
         }
 
         @Test
         @DisplayName("Deve lançar NullPointerException ao definir valor nulo via setter")
         void shouldThrowExceptionWhenSettingNullValue() {
-            AVLNode<String> node = new AVLNode<>("valido");
-            assertThrows(NullPointerException.class, () -> node.setValue(null));
+            NoAVL<String> node = new NoAVL<>("valido");
+            assertThrows(NullPointerException.class, () -> node.definirValor(null));
         }
 
         @Test
         @DisplayName("Deve atualizar referências dos filhos esquerdo e direito")
         void shouldUpdateLeftAndRightReferences() {
-            AVLNode<Integer> root = new AVLNode<>(50);
-            AVLNode<Integer> left = new AVLNode<>(25);
-            AVLNode<Integer> right = new AVLNode<>(75);
+            NoAVL<Integer> root = new NoAVL<>(50);
+            NoAVL<Integer> left = new NoAVL<>(25);
+            NoAVL<Integer> right = new NoAVL<>(75);
 
-            root.setLeft(left);
-            assertTrue(root.hasLeft());
-            assertEquals(left, root.getLeft());
+            root.definirEsquerdo(left);
+            assertTrue(root.temEsquerdo());
+            assertEquals(left, root.obterEsquerdo());
 
-            root.setRight(right);
-            assertTrue(root.hasRight());
-            assertEquals(right, root.getRight());
+            root.definirDireito(right);
+            assertTrue(root.temDireito());
+            assertEquals(right, root.obterDireito());
 
-            assertFalse(root.isLeaf());
+            assertFalse(root.ehFolha());
         }
 
         @Test
         @DisplayName("Deve atualizar altura com valor válido")
         void shouldUpdateHeightCorrectly() {
-            AVLNode<Integer> node = new AVLNode<>(10);
-            node.setHeight(3);
+            NoAVL<Integer> node = new NoAVL<>(10);
+            node.definirAltura(3);
 
-            assertEquals(3, node.getHeight());
+            assertEquals(3, node.obterAltura());
         }
 
         @Test
         @DisplayName("Deve lançar IllegalArgumentException para altura inválida (< 1)")
         void shouldThrowExceptionForInvalidHeight() {
-            AVLNode<Integer> node = new AVLNode<>(10);
+            NoAVL<Integer> node = new NoAVL<>(10);
 
-            assertThrows(IllegalArgumentException.class, () -> node.setHeight(0));
-            assertThrows(IllegalArgumentException.class, () -> node.setHeight(-1));
+            assertThrows(IllegalArgumentException.class, () -> node.definirAltura(0));
+            assertThrows(IllegalArgumentException.class, () -> node.definirAltura(-1));
         }
     }
 
@@ -113,11 +113,11 @@ class AVLNodeTest {
         @Test
         @DisplayName("toString deve conter informações essenciais do nó")
         void toStringShouldContainEssentialInfo() {
-            AVLNode<String> node = new AVLNode<>("teste");
+            NoAVL<String> node = new NoAVL<>("teste");
             String repr = node.toString();
 
             assertTrue(repr.contains("teste"));
-            assertTrue(repr.contains("height=1"));
+            assertTrue(repr.contains("altura=1"));
         }
     }
 }

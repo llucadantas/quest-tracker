@@ -11,44 +11,44 @@ class NodeTest {
     @Test
     @DisplayName("Deve inicializar nó com valor e próximo nulo")
     void shouldInitializeNodeWithValueOnly() {
-        Node<String> node = new Node<>("item");
+        No<String> node = new No<>("item");
 
-        assertEquals("item", node.getValue());
-        assertNull(node.getNext());
-        assertFalse(node.hasNext());
+        assertEquals("item", node.obterValor());
+        assertNull(node.obterProximo());
+        assertFalse(node.temProximo());
     }
 
     @Test
     @DisplayName("Deve inicializar nó com valor e referência ao próximo nó")
     void shouldInitializeNodeWithValueAndNext() {
-        Node<String> nextNode = new Node<>("proximo");
-        Node<String> firstNode = new Node<>("primeiro", nextNode);
+        No<String> nextNode = new No<>("proximo");
+        No<String> firstNode = new No<>("primeiro", nextNode);
 
-        assertEquals("primeiro", firstNode.getValue());
-        assertEquals(nextNode, firstNode.getNext());
-        assertTrue(firstNode.hasNext());
+        assertEquals("primeiro", firstNode.obterValor());
+        assertEquals(nextNode, firstNode.obterProximo());
+        assertTrue(firstNode.temProximo());
     }
 
     @Test
     @DisplayName("Deve alterar valor e próximo através de setters")
     void shouldUpdateValueAndNextViaSetters() {
-        Node<Integer> node = new Node<>(1);
-        node.setValue(2);
-        Node<Integer> next = new Node<>(3);
-        node.setNext(next);
+        No<Integer> node = new No<>(1);
+        node.definirValor(2);
+        No<Integer> next = new No<>(3);
+        node.definirProximo(next);
 
-        assertEquals(2, node.getValue());
-        assertEquals(next, node.getNext());
-        assertTrue(node.hasNext());
+        assertEquals(2, node.obterValor());
+        assertEquals(next, node.obterProximo());
+        assertTrue(node.temProximo());
     }
 
     @Test
     @DisplayName("toString deve formatar dados do nó adequadamente")
     void toStringShouldFormatNodeData() {
-        Node<String> node = new Node<>("teste");
+        No<String> node = new No<>("teste");
         String repr = node.toString();
 
         assertTrue(repr.contains("teste"));
-        assertTrue(repr.contains("hasNext=false"));
+        assertTrue(repr.contains("temProximo=false"));
     }
 }

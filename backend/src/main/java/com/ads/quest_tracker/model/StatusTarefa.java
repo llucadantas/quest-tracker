@@ -1,6 +1,6 @@
 package com.ads.quest_tracker.model;
 
-public enum TaskStatus {
+public enum StatusTarefa {
     PENDING,
     IN_PROGRESS,
     COMPLETED

@@ -1,8 +1,8 @@
 package com.ads.quest_tracker.service;
 
-import com.ads.quest_tracker.model.Priority;
-import com.ads.quest_tracker.model.Task;
-import com.ads.quest_tracker.model.TaskStatus;
+import com.ads.quest_tracker.model.Prioridade;
+import com.ads.quest_tracker.model.Tarefa;
+import com.ads.quest_tracker.model.StatusTarefa;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,80 +12,80 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("Testes Unitários - TaskService")
+@DisplayName("Testes Unitários - TarefaService")
 class TaskServiceTest {
-    private TaskService taskService;
+    private TarefaService taskService;
 
     @BeforeEach
     void setUp() {
-        taskService = new TaskService();
+        taskService = new TarefaService();
     }
 
     @Test
-    @DisplayName("Deve cadastrar e buscar tarefa pelo identificador usando AVLTree")
+    @DisplayName("Deve cadastrar e buscar tarefa pelo identificador usando ArvoreAVL")
     void shouldRegisterAndFindTaskById() {
-        Task task = new Task(10L, "Implementar Heap", "Criar PriorityQueue", Priority.HIGH);
+        Tarefa task = new Tarefa(10L, "Implementar Heap", "Criar FilaDePrioridade", Prioridade.HIGH);
 
-        Task registered = taskService.registerTask(task);
+        Tarefa registered = taskService.cadastrarTarefa(task);
 
         assertEquals(task, registered);
-        assertEquals(1, taskService.countTasks());
-        assertFalse(taskService.isEmpty());
+        assertEquals(1, taskService.contarTarefas());
+        assertFalse(taskService.estaVazia());
 
-        Optional<Task> found = taskService.findTaskById(10L);
+        Optional<Tarefa> found = taskService.buscarTarefaPorId(10L);
         assertTrue(found.isPresent());
-        assertEquals("Implementar Heap", found.get().getTitle());
-        assertTrue(taskService.findTaskById(999L).isEmpty());
+        assertEquals("Implementar Heap", found.get().obterTitulo());
+        assertTrue(taskService.buscarTarefaPorId(999L).isEmpty());
     }
 
     @Test
     @DisplayName("Deve rejeitar cadastro de tarefa nula ou com identificador duplicado")
     void shouldRejectNullOrDuplicateTask() {
-        assertThrows(NullPointerException.class, () -> taskService.registerTask(null));
+        assertThrows(NullPointerException.class, () -> taskService.cadastrarTarefa(null));
 
-        taskService.registerTask(new Task(1L, "Tarefa 1", Priority.LOW));
+        taskService.cadastrarTarefa(new Tarefa(1L, "Tarefa 1", Prioridade.LOW));
         assertThrows(IllegalArgumentException.class,
-                () -> taskService.registerTask(new Task(1L, "Duplicada", Priority.HIGH)));
+                () -> taskService.cadastrarTarefa(new Tarefa(1L, "Duplicada", Prioridade.HIGH)));
     }
 
     @Test
     @DisplayName("Deve validar identificador inválido na busca e remoção")
     void shouldValidateInvalidIds() {
-        assertThrows(NullPointerException.class, () -> taskService.findTaskById(null));
-        assertThrows(IllegalArgumentException.class, () -> taskService.findTaskById(0L));
-        assertThrows(IllegalArgumentException.class, () -> taskService.removeTask(-5L));
+        assertThrows(NullPointerException.class, () -> taskService.buscarTarefaPorId(null));
+        assertThrows(IllegalArgumentException.class, () -> taskService.buscarTarefaPorId(0L));
+        assertThrows(IllegalArgumentException.class, () -> taskService.removerTarefa(-5L));
     }
 
     @Test
     @DisplayName("Deve remover tarefa pelo identificador")
     void shouldRemoveTaskById() {
-        taskService.registerTask(new Task(5L, "T5", Priority.MEDIUM));
-        taskService.registerTask(new Task(2L, "T2", Priority.LOW));
+        taskService.cadastrarTarefa(new Tarefa(5L, "T5", Prioridade.MEDIUM));
+        taskService.cadastrarTarefa(new Tarefa(2L, "T2", Prioridade.LOW));
 
-        assertTrue(taskService.removeTask(5L));
-        assertFalse(taskService.removeTask(5L));
-        assertEquals(1, taskService.countTasks());
-        assertTrue(taskService.findTaskById(5L).isEmpty());
-        assertTrue(taskService.findTaskById(2L).isPresent());
+        assertTrue(taskService.removerTarefa(5L));
+        assertFalse(taskService.removerTarefa(5L));
+        assertEquals(1, taskService.contarTarefas());
+        assertTrue(taskService.buscarTarefaPorId(5L).isEmpty());
+        assertTrue(taskService.buscarTarefaPorId(2L).isPresent());
     }
 
     @Test
     @DisplayName("Deve listar todas as tarefas e filtrar apenas as pendentes")
     void shouldListAllAndPendingTasks() {
-        Task t1 = new Task(3L, "T3", Priority.LOW);
-        Task t2 = new Task(1L, "T1", "Desc", Priority.HIGH, TaskStatus.COMPLETED);
-        Task t3 = new Task(2L, "T2", "Desc", Priority.URGENT, TaskStatus.IN_PROGRESS);
-        Task t4 = new Task(4L, "T4", Priority.MEDIUM);
+        Tarefa t1 = new Tarefa(3L, "T3", Prioridade.LOW);
+        Tarefa t2 = new Tarefa(1L, "T1", "Desc", Prioridade.HIGH, StatusTarefa.COMPLETED);
+        Tarefa t3 = new Tarefa(2L, "T2", "Desc", Prioridade.URGENT, StatusTarefa.IN_PROGRESS);
+        Tarefa t4 = new Tarefa(4L, "T4", Prioridade.MEDIUM);
 
-        taskService.registerTask(t1);
-        taskService.registerTask(t2);
-        taskService.registerTask(t3);
-        taskService.registerTask(t4);
+        taskService.cadastrarTarefa(t1);
+        taskService.cadastrarTarefa(t2);
+        taskService.cadastrarTarefa(t3);
+        taskService.cadastrarTarefa(t4);
 
-        List<Task> all = taskService.listAllTasks();
+        List<Tarefa> all = taskService.listarTodasTarefas();
         assertEquals(List.of(t2, t3, t1, t4), all);
 
-        List<Task> pending = taskService.listPendingTasks();
+        List<Tarefa> pending = taskService.listarTarefasPendentes();
         assertEquals(List.of(t1, t4), pending);
     }
 }
