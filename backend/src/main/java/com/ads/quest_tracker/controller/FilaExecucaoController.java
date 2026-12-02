@@ -1,6 +1,7 @@
 package com.ads.quest_tracker.controller;
 
 import com.ads.quest_tracker.model.Tarefa;
+import com.ads.quest_tracker.dto.TarefaResponse;
 import com.ads.quest_tracker.service.FilaExecucaoService;
 import com.ads.quest_tracker.service.TarefaService;
 import org.springframework.http.HttpStatus;
@@ -38,31 +39,31 @@ public class FilaExecucaoController {
 
     // Consultar próxima tarefa
     @GetMapping("/next")
-    public ResponseEntity<Tarefa> espiarProximaTarefa() {
+    public ResponseEntity<TarefaResponse> espiarProximaTarefa() {
         if (!filaExecucaoService.existemTarefasPendentes()) {
             return ResponseEntity.noContent().build();
         }
 
-        return ResponseEntity.ok(filaExecucaoService.espiarProximaTarefa());
+        return ResponseEntity.ok(TarefaResponse.de(filaExecucaoService.espiarProximaTarefa()));
     }
 
     // Executar próxima tarefa
     @PostMapping("/execute")
-    public ResponseEntity<Tarefa> executarProximaTarefa() {
+    public ResponseEntity<TarefaResponse> executarProximaTarefa() {
         if (!filaExecucaoService.existemTarefasPendentes()) {
             return ResponseEntity.noContent().build();
         }
 
         Tarefa executada = filaExecucaoService.executarProximaTarefa();
 
-        return ResponseEntity.ok(executada);
+        return ResponseEntity.ok(TarefaResponse.de(executada));
     }
 
     // Listar tarefas na fila
     @GetMapping
-    public ResponseEntity<List<Tarefa>> listarTarefasNaFila() {
+    public ResponseEntity<List<TarefaResponse>> listarTarefasNaFila() {
         return ResponseEntity.ok(
-                filaExecucaoService.listarTarefasNaFila()
+                filaExecucaoService.listarTarefasNaFila().stream().map(TarefaResponse::de).toList()
         );
     }
 

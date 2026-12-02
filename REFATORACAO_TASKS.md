@@ -61,6 +61,7 @@ Este documento organiza a refatoração do projeto **Quest Tracker** com base no
   * Validar comportamento quando uma tarefa em `IN_PROGRESS` ou `PENDING` tem todas as subtarefas concluídas (definir regra clara: mantém manual ou atualiza status).
   * Cobrir os novos fluxos em `SubtaskServiceTest`.
 * **Critério de aceite:** Usuário consegue criar, editar, concluir, reabrir e remover subtarefas com testes automatizados passando.
+* UM USUARIO SÓ PODE FINALIZAR UMA TAREFA SE SUAS SUBTAREFAS ESTIVEREM FINALIZADAS
 
 ### Y2. Documentação do Projeto (`README.MD`)
 * **Contexto atual:** O arquivo `README.MD` na raiz está vazio.
@@ -69,6 +70,7 @@ Este documento organiza a refatoração do projeto **Quest Tracker** com base no
   * Documentar como rodar o backend (`./gradlew bootRun` / `gradlew.bat test`), onde fica o snapshot (`data/questtracker-snapshot.json`) e listar os principais endpoints da API.
 * **Critério de aceite:** Qualquer pessoa (ou avaliador) consegue subir o projeto e entender a arquitetura lendo apenas o `README.MD`.
 
+
 ### Y3. Expor Inspeção Estrutural da `ArvoreAVL` (Modo Raio-X)
 * **Contexto atual:** `ArvoreAVL` expõe apenas `emOrdem()` (lista plana), o que impede o frontend de desenhar a árvore real.
 * **O que fazer:**
@@ -76,6 +78,7 @@ Este documento organiza a refatoração do projeto **Quest Tracker** com base no
   * Adicionar método de busca com rastreamento de caminho (ex.: lista de IDs visitados da raiz até o alvo para ilustrar a busca $O(\log n)$).
   * Criar endpoints somente-leitura no `TarefaController` (ex.: `GET /api/tasks/tree` e `GET /api/tasks/{id}/trace`).
 * **Critério de aceite:** Endpoint retorna a árvore balanceada fiel ao estado em memória, com testes unitários cobrindo árvore vazia, rotações e caminho de busca.
+
 
 ### Y4. Expor Inspeção Estrutural da `FilaDePrioridade` (Heap)
 * **Contexto atual:** `FilaDePrioridade` retorna apenas `listar()` ordenado, escondendo a estrutura interna do heap (`Object[] heap` e `sequencia`).

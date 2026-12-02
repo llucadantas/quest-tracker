@@ -2,6 +2,7 @@ package com.ads.quest_tracker.controller;
 
 import com.ads.quest_tracker.model.Subtarefa;
 import com.ads.quest_tracker.model.Tarefa;
+import com.ads.quest_tracker.dto.SubtarefaResponse;
 import com.ads.quest_tracker.service.SubtarefaService;
 import com.ads.quest_tracker.service.TarefaService;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -34,7 +35,7 @@ public class SubtarefaController {
 
     // Adicionar subtarefa
     @PostMapping
-    public ResponseEntity<Subtarefa> adicionarSubtarefa(
+    public ResponseEntity<SubtarefaResponse> adicionarSubtarefa(
             @PathVariable("taskId") Long tarefaId,
             @RequestBody RequisicaoSubtarefa requisicao
     ) {
@@ -49,36 +50,36 @@ public class SubtarefaController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(criada);
+                .body(SubtarefaResponse.de(criada));
     }
 
     // Listar todas as subtarefas
     @GetMapping
-    public ResponseEntity<List<Subtarefa>> listarSubtarefas(
+    public ResponseEntity<List<SubtarefaResponse>> listarSubtarefas(
             @PathVariable("taskId") Long tarefaId
     ) {
         Tarefa tarefa = tarefaService.obterTarefaPorId(tarefaId);
 
         return ResponseEntity.ok(
-                subtarefaService.listarSubtarefas(tarefa)
+                subtarefaService.listarSubtarefas(tarefa).stream().map(SubtarefaResponse::de).toList()
         );
     }
 
     // Listar subtarefas pendentes
     @GetMapping("/pending")
-    public ResponseEntity<List<Subtarefa>> listarSubtarefasPendentes(
+    public ResponseEntity<List<SubtarefaResponse>> listarSubtarefasPendentes(
             @PathVariable("taskId") Long tarefaId
     ) {
         Tarefa tarefa = tarefaService.obterTarefaPorId(tarefaId);
 
         return ResponseEntity.ok(
-                subtarefaService.listarSubtarefasPendentes(tarefa)
+                subtarefaService.listarSubtarefasPendentes(tarefa).stream().map(SubtarefaResponse::de).toList()
         );
     }
 
     // Marcar subtarefa como concluída
     @PatchMapping("/{subtaskId}/complete")
-    public ResponseEntity<Subtarefa> marcarComoConcluida(
+    public ResponseEntity<SubtarefaResponse> marcarComoConcluida(
             @PathVariable("taskId") Long tarefaId,
             @PathVariable("subtaskId") Long subtarefaId
     ) {
@@ -89,7 +90,7 @@ public class SubtarefaController {
                 subtarefaId
         );
 
-        return ResponseEntity.ok(concluida);
+        return ResponseEntity.ok(SubtarefaResponse.de(concluida));
     }
 
     // Remover subtarefa

@@ -4,1361 +4,794 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>QuestTracker — Gerenciador de Tarefas</title>
+    <title>QuestTracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        :root {
-            color-scheme: dark;
-        }
-
+        :root { color-scheme: dark; }
         body {
-            background: #0b100d;
-            color: #e8eee8;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #080b09;
+            background-image: linear-gradient(rgba(27, 38, 31, 0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(27, 38, 31, 0.22) 1px, transparent 1px);
+            background-size: 32px 32px;
+            color: #e6ede6;
+            font-family: "Manrope", system-ui, sans-serif;
         }
+        .font-mono { font-family: "DM Mono", ui-monospace, monospace; }
+        .hud-panel {
+            position: relative;
+            background: #0e1410;
+            border: 1px solid #1b261f;
+        }
+        .hud-panel::before, .hud-panel::after {
+            content: "";
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            pointer-events: none;
+        }
+        .hud-panel::before { top: -1px; left: -1px; border-top: 2px solid #486352; border-left: 2px solid #486352; }
+        .hud-panel::after { bottom: -1px; right: -1px; border-bottom: 2px solid #486352; border-right: 2px solid #486352; }
+        .hud-active::before { border-top-color: #bef264; border-left-color: #bef264; }
+        .hud-active::after { border-bottom-color: #bef264; border-right-color: #bef264; }
 
-        input,
-        select,
-        textarea {
-            background: #0d1410;
-            border: 1px solid #293a30;
-            border-radius: 0.6rem;
-            padding: 0.625rem 0.75rem;
-            color: #e8eee8;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        input, select, textarea {
+            background: #090d0a;
+            border: 1px solid #2b3c31;
+            border-radius: 2px;
+            padding: 0.5rem 0.75rem;
+            color: #e6ede6;
         }
-
-        input:focus,
-        select:focus,
-        textarea:focus {
-            outline: none;
-            border-color: #bef264;
-            box-shadow: 0 0 0 2px rgba(190, 242, 100, 0.15);
-        }
-
-        button {
-            cursor: pointer;
-            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
-        }
-
-        button:disabled {
-            cursor: not-allowed;
-            opacity: 0.5;
-        }
-
-        dialog::backdrop {
-            background: rgba(5, 8, 6, 0.78);
-            backdrop-filter: blur(4px);
-        }
-
-        svg text {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #bef264; }
+        button { cursor: pointer; transition: 0.15s ease; }
+        button:disabled { cursor: not-allowed; opacity: 0.4; }
+        dialog::backdrop { background: rgba(4, 6, 5, 0.85); backdrop-filter: blur(4px); }
+        details.action-menu > summary { list-style: none; }
+        details.action-menu > summary::-webkit-details-marker { display: none; }
+        svg text { font-family: "DM Mono", ui-monospace, monospace; }
     </style>
 </head>
 
-<body class="min-h-screen flex flex-col">
-    <!-- 1. Cabeçalho com navegação -->
-    <header class="border-b border-[#1d2922] sticky top-0 z-30 bg-[#0b100d]/95 backdrop-blur">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex justify-between items-center gap-4">
-            <a class="font-bold text-xl tracking-tight text-[#bef264] flex items-center gap-2" href="/index.html">
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#bef264]"></span>
-                QuestTracker
-            </a>
-            <nav class="flex items-center gap-5 text-sm font-medium">
-                <a class="text-[#bef264] border-b-2 border-[#bef264] pb-0.5" href="/index.html">Visão geral</a>
-                <a class="text-slate-300 hover:text-[#bef264] pb-0.5" href="questtracker_estruturas_de_dados.html">Estruturas</a>
-            </nav>
+<body class="min-h-screen flex flex-col selection:bg-[#bef264]/25 selection:text-[#bef264]">
+<!-- Cabeçalho -->
+<header class="border-b border-[#1b261f] sticky top-0 z-30 bg-[#080b09]/95 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex justify-between items-center gap-4">
+        <a class="font-bold text-lg tracking-tight text-[#e6ede6] flex items-center gap-2.5" href="/index.html">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="26" height="26" fill="none" aria-hidden="true">
+                <g transform="translate(32, 32)">
+                    <path d="M-24 -15 V-24 H-15 M15 -24 H24 V-15 M24 15 V24 H15 M-15 24 H-24 V15" stroke="#486352" stroke-width="2" />
+                    <circle r="18" stroke="#bef264" stroke-width="2.2" />
+                    <line x1="0" y1="-25" x2="0" y2="-7" stroke="#bef264" stroke-width="2.2" />
+                    <line x1="0" y1="7" x2="0" y2="25" stroke="#bef264" stroke-width="2.2" />
+                    <line x1="-25" y1="0" x2="-7" y2="0" stroke="#bef264" stroke-width="2.2" />
+                    <line x1="7" y1="0" x2="25" y2="0" stroke="#bef264" stroke-width="2.2" />
+                    <circle r="2.5" fill="#bef264" />
+                </g>
+            </svg>
+            <span>Quest<span class="text-[#bef264]">Tracker</span></span>
+        </a>
+
+        <nav class="flex items-center gap-6 text-sm font-medium">
+            <a class="text-[#bef264] border-b-2 border-[#bef264] py-4" href="/index.html">Workspace</a>
+            <a class="text-slate-400 hover:text-[#e6ede6] py-4" href="questtracker_estruturas_de_dados.html">Modo Raio-X</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-5">
+    <!-- Topo -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1b261f] pb-4">
+        <div>
+            <h1 class="text-2xl font-bold text-[#e6ede6]">Central de Quests</h1>
+            <p class="text-slate-400 text-xs mt-0.5">Gerencie tarefas, fila de prioridade e subtarefas.</p>
         </div>
-    </header>
-
-    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 md:py-8 space-y-8 flex-1">
-        <!-- 2. Título e botão de nova tarefa -->
-        <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-                <p class="text-[#bef264] text-xs font-semibold uppercase tracking-widest">Painel conectado à API</p>
-                <h1 class="text-2xl sm:text-3xl font-bold mt-1.5 text-[#e8eee8]">Gerenciador de tarefas</h1>
-                <p class="text-slate-400 text-sm sm:text-base mt-1">
-                    Cadastre, priorize na fila de execução (Heap) e acompanhe subtarefas (Lista Encadeada).
-                </p>
-            </div>
-            <div class="flex items-center gap-2.5 self-start sm:self-auto">
-                <button id="refreshBtn" type="button"
-                    class="rounded-lg border border-[#293a30] bg-[#111914] hover:border-[#bef264]/60 text-slate-200 px-3.5 py-2.5 text-sm font-medium flex items-center gap-1.5">
-                    <span aria-hidden="true">↻</span> Atualizar
-                </button>
-                <button id="newTaskBtn" type="button"
-                    class="rounded-lg bg-[#bef264] hover:bg-[#d9f99d] text-[#0b100d] px-4 py-2.5 text-sm font-semibold flex items-center gap-1.5">
-                    <span aria-hidden="true">＋</span> Nova tarefa
-                </button>
-            </div>
-        </section>
-
-        <!-- Feedback / Notificações -->
-        <div id="feedbackBanner" class="hidden rounded-xl border p-3.5 text-sm flex items-start justify-between gap-3" role="status" aria-live="polite">
-            <div class="flex items-start gap-2.5">
-                <span id="feedbackIcon" class="font-bold mt-0.5"></span>
-                <p id="feedbackText"></p>
-            </div>
-            <button id="feedbackClose" type="button" class="text-xs opacity-75 hover:opacity-100 px-1.5 py-0.5" aria-label="Fechar aviso">✕</button>
+        <div class="flex items-center gap-2">
+            <button id="refreshBtn" type="button" class="rounded-sm border border-[#2b3c31] bg-[#0e1410] hover:border-[#bef264] text-slate-300 px-3.5 py-2 text-xs font-medium">
+                ↻ Atualizar
+            </button>
+            <button id="newTaskBtn" type="button" class="rounded-sm bg-[#bef264] hover:bg-[#d9f99d] text-[#080b09] px-4 py-2 text-xs font-bold">
+                ＋ Nova tarefa
+            </button>
         </div>
+    </section>
 
-        <!-- 3. Indicadores gerais -->
-        <section aria-label="Indicadores gerais" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <article class="rounded-xl border border-[#1d2922] bg-[#111914] p-4 sm:p-5">
-                <p class="text-slate-400 text-xs sm:text-sm font-medium">Total de tarefas</p>
-                <strong id="statTotal" class="block text-2xl sm:text-3xl font-bold mt-1.5 text-[#e8eee8]">—</strong>
-            </article>
-            <article class="rounded-xl border border-[#1d2922] bg-[#111914] p-4 sm:p-5">
-                <p class="text-slate-400 text-xs sm:text-sm font-medium">Pendentes</p>
-                <strong id="statPending" class="block text-2xl sm:text-3xl font-bold mt-1.5 text-amber-300">—</strong>
-            </article>
-            <article class="rounded-xl border border-[#1d2922] bg-[#111914] p-4 sm:p-5">
-                <p class="text-slate-400 text-xs sm:text-sm font-medium">Em execução</p>
-                <strong id="statInProgress" class="block text-2xl sm:text-3xl font-bold mt-1.5 text-sky-300">—</strong>
-            </article>
-            <article class="rounded-xl border border-[#1d2922] bg-[#111914] p-4 sm:p-5">
-                <p class="text-slate-400 text-xs sm:text-sm font-medium">Concluídas</p>
-                <strong id="statCompleted" class="block text-2xl sm:text-3xl font-bold mt-1.5 text-[#bef264]">—</strong>
-            </article>
-        </section>
+    <!-- Aviso -->
+    <div id="feedbackBanner" class="hidden rounded-sm border px-4 py-2.5 text-xs flex items-center justify-between gap-3" role="status">
+        <p id="feedbackText"></p>
+        <button id="feedbackClose" type="button" class="opacity-70 hover:opacity-100">✕</button>
+    </div>
 
-        <!-- 4. Destaque da próxima tarefa -->
-        <section aria-labelledby="nextTaskHeading" class="rounded-xl border border-[#293a30] bg-[#111914] p-5 sm:p-6">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div class="flex items-center gap-2.5">
-                    <span class="inline-flex items-center rounded-md bg-[#bef264]/15 border border-[#bef264]/30 px-2 py-0.5 text-xs font-semibold text-[#bef264]">
-                        Topo do Heap
-                    </span>
-                    <h2 id="nextTaskHeading" class="text-lg sm:text-xl font-semibold text-[#e8eee8]">Próxima tarefa</h2>
+    <!-- Grid Principal -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Coluna Esquerda: Próxima + Fila -->
+        <aside class="lg:col-span-5 space-y-5">
+            <section class="hud-panel hud-active rounded-sm p-5">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#1b261f]">
+                    <h2 class="text-sm font-bold text-[#e6ede6]">Próxima tarefa</h2>
+                    <span class="text-[11px] font-mono text-[#bef264]">Topo do Heap</span>
                 </div>
-                <span id="queueSizeBadge" class="text-xs text-slate-400 font-mono">0 na fila</span>
-            </div>
+                <div id="nextTaskContainer"></div>
+            </section>
 
-            <div id="nextTaskContainer">
-                <!-- Preenchido dinamicamente -->
-            </div>
-        </section>
-
-        <!-- 5. Listagem e filtros de tarefas -->
-        <section aria-labelledby="tasksListHeading" class="rounded-xl border border-[#1d2922] bg-[#111914] p-4 sm:p-6 space-y-5">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div>
-                    <h2 id="tasksListHeading" class="text-lg sm:text-xl font-semibold text-[#e8eee8]">Tarefas</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">Registros armazenados na Árvore AVL do servidor.</p>
-                </div>
-
-                <!-- Pesquisa e filtro de prioridade -->
-                <div class="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto">
-                    <div class="relative flex-1 sm:w-64">
-                        <input id="searchInput" type="search" placeholder="Pesquisar por ID ou título..."
-                            class="w-full text-sm pr-3" aria-label="Pesquisar por ID ou título">
+            <section class="hud-panel rounded-sm p-5 space-y-4">
+                <div class="flex items-center justify-between border-b border-[#1b261f] pb-2.5">
+                    <h2 class="text-sm font-bold text-[#e6ede6]">Fila de execução</h2>
+                    <div class="inline-flex border border-[#2b3c31] bg-[#080b09] p-0.5 text-[11px] font-mono">
+                        <button type="button" data-queue-view="list" class="queue-view-btn px-2.5 py-0.5">Lista</button>
+                        <button type="button" data-queue-view="tree" class="queue-view-btn px-2.5 py-0.5">Árvore</button>
                     </div>
-                    <select id="priorityFilter" class="text-sm sm:w-48" aria-label="Filtrar por prioridade">
-                        <option value="ALL">Todas as prioridades</option>
+                </div>
+
+                <div id="queueList" class="space-y-2"></div>
+
+                <div id="queueTreeView" class="hidden border border-[#1b261f] bg-[#080b09] p-3 overflow-x-auto">
+                    <svg id="heapTreeSvg" class="min-w-[480px] w-full" role="img" aria-label="Árvore binária do Heap"></svg>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Coluna Direita: Lista de Tarefas -->
+        <section class="lg:col-span-7 hud-panel rounded-sm p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1b261f]">
+                <div id="statusTabs" class="flex flex-wrap gap-1.5" role="tablist">
+                    <button type="button" data-status="ALL" class="status-tab rounded-sm px-2.5 py-1 text-xs border">Todas</button>
+                    <button type="button" data-status="PENDING" class="status-tab rounded-sm px-2.5 py-1 text-xs border">Pendentes</button>
+                    <button type="button" data-status="IN_PROGRESS" class="status-tab rounded-sm px-2.5 py-1 text-xs border">Em execução</button>
+                    <button type="button" data-status="COMPLETED" class="status-tab rounded-sm px-2.5 py-1 text-xs border">Concluídas</button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <select id="priorityFilter" class="text-xs h-8" aria-label="Filtrar por prioridade">
+                        <option value="ALL">Prioridade: Todas</option>
                         <option value="URGENT">URGENT</option>
                         <option value="HIGH">HIGH</option>
                         <option value="MEDIUM">MEDIUM</option>
                         <option value="LOW">LOW</option>
                     </select>
+
+                    <form id="taskLookupForm" class="flex gap-1">
+                        <input id="taskLookupId" type="number" min="1" placeholder="ID AVL" class="w-24 text-xs h-8 font-mono" aria-label="Buscar por ID na AVL">
+                        <button type="submit" class="rounded-sm border border-[#2b3c31] hover:border-[#bef264] bg-[#080b09] px-2.5 h-8 text-xs font-medium text-[#bef264]">
+                            Buscar
+                        </button>
+                    </form>
                 </div>
             </div>
 
-            <!-- Filtros de status -->
-            <div id="statusTabs" class="flex flex-wrap gap-2 border-b border-[#1d2922] pb-3" role="tablist" aria-label="Filtrar por status">
-                <button type="button" data-status="ALL"
-                    class="status-tab rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium border">
-                    Todas
-                </button>
-                <button type="button" data-status="PENDING"
-                    class="status-tab rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium border">
-                    Pendentes
-                </button>
-                <button type="button" data-status="IN_PROGRESS"
-                    class="status-tab rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium border">
-                    Em execução
-                </button>
-                <button type="button" data-status="COMPLETED"
-                    class="status-tab rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium border">
-                    Concluídas
-                </button>
-            </div>
-
-            <!-- Lista de cards -->
-            <div id="tasksList" class="space-y-3">
-                <!-- Preenchido dinamicamente -->
-            </div>
+            <div id="tasksList" class="space-y-2.5"></div>
         </section>
+    </div>
+</main>
 
-        <!-- 6. Visualização da fila de prioridade (Heap) -->
-        <section aria-labelledby="queueHeading" class="rounded-xl border border-[#1d2922] bg-[#111914] p-4 sm:p-6 space-y-5">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h2 id="queueHeading" class="text-lg sm:text-xl font-semibold text-[#e8eee8]">Fila de execução</h2>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-                        Ordem de prioridade da Fila (Max-Heap): URGENT → HIGH → MEDIUM → LOW.
-                    </p>
-                </div>
-                <span class="text-xs font-mono text-slate-400 border border-[#293a30] rounded-lg px-2.5 py-1">
-                    PriorityQueue (Backend)
-                </span>
-            </div>
-
-            <!-- Lista ordenada da fila -->
-            <div id="queueList" class="space-y-2.5">
-                <!-- Preenchido dinamicamente -->
-            </div>
-
-            <!-- Representação visual simplificada do Heap (Árvore Binária) -->
-            <div class="pt-2 border-t border-[#1d2922] space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="text-sm font-semibold text-slate-200">Estrutura hierárquica do Heap (Árvore Binária)</h3>
-                    <span class="text-xs text-slate-500">Raiz = próxima tarefa a ser executada</span>
-                </div>
-                <div class="rounded-lg border border-[#1d2922] bg-[#0b100d] p-3 overflow-x-auto">
-                    <svg id="heapTreeSvg" class="min-w-[600px] w-full" role="img"
-                        aria-label="Representação em árvore binária da fila de prioridade"></svg>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Modal: Nova Tarefa -->
-    <dialog id="taskDialog" class="rounded-xl bg-[#111914] text-[#e8eee8] border border-[#293a30] p-5 sm:p-6 w-[min(94vw,30rem)]">
-        <form id="taskForm" class="space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 id="taskDialogTitle" class="text-lg font-bold">Nova tarefa</h2>
-                <button type="button" class="dialog-close text-slate-400 hover:text-white px-2 py-1" aria-label="Fechar">✕</button>
-            </div>
-            <input name="taskId" type="hidden">
-
-            <label class="block text-sm font-medium text-slate-300">
-                Título <span class="text-rose-400">*</span>
-                <input name="title" required maxlength="140" placeholder="Ex.: Implementar autenticação"
-                    class="block w-full mt-1.5 text-sm">
-            </label>
-
-            <label class="block text-sm font-medium text-slate-300">
-                Descrição
-                <textarea name="description" rows="3" placeholder="Detalhes opcionais da atividade..."
-                    class="block w-full mt-1.5 text-sm"></textarea>
-            </label>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label class="block text-sm font-medium text-slate-300">
-                    Prioridade
-                    <select name="priority" class="block w-full mt-1.5 text-sm">
-                        <option value="LOW">LOW</option>
-                        <option value="MEDIUM" selected>MEDIUM</option>
-                        <option value="HIGH">HIGH</option>
-                        <option value="URGENT">URGENT</option>
-                    </select>
-                </label>
-
-                <div id="taskInitialStatusWrap" class="text-sm font-medium text-slate-300">
-                    <span>Status inicial</span>
-                    <div class="mt-1.5 rounded-[0.6rem] border border-[#293a30] bg-[#0b100d] px-3 py-2.5 text-sm text-amber-300 font-mono">
-                        PENDING
-                    </div>
-                </div>
-
-                <label id="taskEditStatusWrap" class="hidden block text-sm font-medium text-slate-300">
-                    Status
-                    <select name="status" class="block w-full mt-1.5 text-sm">
-                        <option value="PENDING">PENDING (Pendente)</option>
-                        <option value="IN_PROGRESS">IN_PROGRESS (Em execução)</option>
-                        <option value="COMPLETED">COMPLETED (Concluída)</option>
-                    </select>
-                </label>
-            </div>
-
-            <label id="autoEnqueueWrap" class="flex items-center gap-2.5 text-sm text-slate-300 pt-1 cursor-pointer select-none">
-                <input name="autoEnqueue" type="checkbox" checked class="w-4 h-4 accent-[#bef264] rounded">
-                <span>Adicionar automaticamente à fila de execução</span>
-            </label>
-
-            <div class="flex justify-end gap-2.5 pt-2">
-                <button type="button" class="dialog-close rounded-lg border border-[#293a30] hover:border-slate-500 px-4 py-2 text-sm">
-                    Cancelar
-                </button>
-                <button id="taskSubmitBtn" type="submit"
-                    class="rounded-lg bg-[#bef264] hover:bg-[#d9f99d] text-[#0b100d] px-4 py-2 text-sm font-semibold">
-                    Criar tarefa
-                </button>
-            </div>
-        </form>
-    </dialog>
-
-    <!-- Modal: Nova Subtarefa -->
-    <dialog id="subtaskDialog" class="rounded-xl bg-[#111914] text-[#e8eee8] border border-[#293a30] p-5 sm:p-6 w-[min(94vw,30rem)]">
-        <form id="subtaskForm" class="space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-lg font-bold">Nova subtarefa</h2>
-                    <p id="subtaskParentLabel" class="text-xs text-slate-400 mt-0.5"></p>
-                </div>
-                <button type="button" class="dialog-close text-slate-400 hover:text-white px-2 py-1" aria-label="Fechar">✕</button>
-            </div>
-
-            <input name="taskId" type="hidden">
-
-            <label class="block text-sm font-medium text-slate-300">
-                Título <span class="text-rose-400">*</span>
-                <input name="title" required maxlength="140" placeholder="Ex.: Criar testes unitários"
-                    class="block w-full mt-1.5 text-sm">
-            </label>
-
-            <label class="block text-sm font-medium text-slate-300">
-                Descrição
-                <textarea name="description" rows="2" placeholder="Descrição opcional da etapa..."
-                    class="block w-full mt-1.5 text-sm"></textarea>
-            </label>
-
-            <div class="flex justify-end gap-2.5 pt-2">
-                <button type="button" class="dialog-close rounded-lg border border-[#293a30] hover:border-slate-500 px-4 py-2 text-sm">
-                    Cancelar
-                </button>
-                <button id="subtaskSubmitBtn" type="submit"
-                    class="rounded-lg bg-[#bef264] hover:bg-[#d9f99d] text-[#0b100d] px-4 py-2 text-sm font-semibold">
-                    Adicionar etapa
-                </button>
-            </div>
-        </form>
-    </dialog>
-
-    <!-- Modal: Detalhes da Tarefa e Subtarefas (Lista Encadeada) -->
-    <dialog id="detailsDialog" class="rounded-xl bg-[#111914] text-[#e8eee8] border border-[#293a30] p-5 sm:p-6 w-[min(95vw,42rem)] max-h-[90vh] overflow-y-auto">
-        <div id="detailsContent" class="space-y-5">
-            <!-- Preenchido dinamicamente -->
+<!-- Modal: Tarefa -->
+<dialog id="taskDialog" class="hud-panel rounded-sm text-[#e6ede6] p-5 w-[min(94vw,28rem)]">
+    <form id="taskForm" class="space-y-3.5">
+        <div class="flex items-center justify-between border-b border-[#1b261f] pb-2.5">
+            <h2 id="taskDialogTitle" class="text-sm font-bold text-[#bef264]">Nova tarefa</h2>
+            <button type="button" class="dialog-close text-slate-400 hover:text-white text-xs">✕</button>
         </div>
-    </dialog>
+        <input name="taskId" type="hidden">
 
-    <!-- Modal: Confirmação de Exclusão -->
-    <dialog id="confirmDialog" class="rounded-xl bg-[#111914] text-[#e8eee8] border border-[#293a30] p-5 sm:p-6 w-[min(92vw,26rem)]">
-        <div class="space-y-4">
-            <h2 class="text-lg font-bold text-rose-300">Excluir tarefa</h2>
-            <p id="confirmText" class="text-sm text-slate-300"></p>
-            <div class="flex justify-end gap-2.5 pt-1">
-                <button type="button" class="dialog-close rounded-lg border border-[#293a30] hover:border-slate-500 px-4 py-2 text-sm">
-                    Cancelar
-                </button>
-                <button id="confirmDeleteBtn" type="button"
-                    class="rounded-lg bg-rose-500 hover:bg-rose-400 text-white px-4 py-2 text-sm font-semibold">
-                    Excluir
-                </button>
-            </div>
+        <label class="block text-xs text-slate-300">Título *
+            <input name="title" required maxlength="140" class="block w-full mt-1 text-sm">
+        </label>
+
+        <label class="block text-xs text-slate-300">Descrição
+            <textarea name="description" rows="2" class="block w-full mt-1 text-sm"></textarea>
+        </label>
+
+        <div class="grid grid-cols-2 gap-3">
+            <label class="block text-xs text-slate-300">Prioridade
+                <select name="priority" class="block w-full mt-1 text-xs">
+                    <option value="LOW">LOW</option>
+                    <option value="MEDIUM" selected>MEDIUM</option>
+                    <option value="HIGH">HIGH</option>
+                    <option value="URGENT">URGENT</option>
+                </select>
+            </label>
+
+            <label id="taskEditStatusWrap" class="hidden block text-xs text-slate-300">Status
+                <select name="status" class="block w-full mt-1 text-xs">
+                    <option value="PENDING">PENDING</option>
+                    <option value="IN_PROGRESS">IN_PROGRESS</option>
+                    <option value="COMPLETED">COMPLETED</option>
+                </select>
+            </label>
         </div>
-    </dialog>
 
-    <script>
-        (() => {
-            const ENDPOINTS = {
-                tasks: '/api/tasks',
-                queue: '/api/execution-queue'
+        <label id="autoEnqueueWrap" class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input name="autoEnqueue" type="checkbox" checked class="accent-[#bef264]">
+            <span>Adicionar à fila de execução</span>
+        </label>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-[#1b261f]">
+            <button type="button" class="dialog-close rounded-sm border border-[#2b3c31] px-3 py-1.5 text-xs">Cancelar</button>
+            <button id="taskSubmitBtn" type="submit" class="rounded-sm bg-[#bef264] text-[#080b09] px-4 py-1.5 text-xs font-bold">Salvar</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Modal: Subtarefa -->
+<dialog id="subtaskDialog" class="hud-panel rounded-sm text-[#e6ede6] p-5 w-[min(94vw,28rem)]">
+    <form id="subtaskForm" class="space-y-3.5">
+        <div class="flex items-center justify-between border-b border-[#1b261f] pb-2.5">
+            <div>
+                <h2 class="text-sm font-bold text-[#bef264]">Nova subtarefa</h2>
+                <p id="subtaskParentLabel" class="text-[11px] text-slate-400"></p>
+            </div>
+            <button type="button" class="dialog-close text-slate-400 hover:text-white text-xs">✕</button>
+        </div>
+        <input name="taskId" type="hidden">
+
+        <label class="block text-xs text-slate-300">Título *
+            <input name="title" required maxlength="140" class="block w-full mt-1 text-sm">
+        </label>
+
+        <label class="block text-xs text-slate-300">Descrição
+            <textarea name="description" rows="2" class="block w-full mt-1 text-sm"></textarea>
+        </label>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-[#1b261f]">
+            <button type="button" class="dialog-close rounded-sm border border-[#2b3c31] px-3 py-1.5 text-xs">Cancelar</button>
+            <button id="subtaskSubmitBtn" type="submit" class="rounded-sm bg-[#bef264] text-[#080b09] px-4 py-1.5 text-xs font-bold">Adicionar</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Modal: Detalhes -->
+<dialog id="detailsDialog" class="hud-panel rounded-sm text-[#e6ede6] p-5 w-[min(95vw,38rem)] max-h-[88vh] overflow-y-auto">
+    <div id="detailsContent" class="space-y-4"></div>
+</dialog>
+
+<!-- Modal: Excluir -->
+<dialog id="confirmDialog" class="hud-panel rounded-sm text-[#e6ede6] p-5 w-[min(92vw,24rem)]">
+    <div class="space-y-4">
+        <h2 class="text-sm font-bold text-rose-400">Excluir tarefa</h2>
+        <p id="confirmText" class="text-xs text-slate-300"></p>
+        <div class="flex justify-end gap-2 pt-2 border-t border-[#1b261f]">
+            <button type="button" class="dialog-close rounded-sm border border-[#2b3c31] px-3 py-1.5 text-xs">Cancelar</button>
+            <button id="confirmDeleteBtn" type="button" class="rounded-sm bg-rose-600 text-white px-3.5 py-1.5 text-xs font-bold">Excluir</button>
+        </div>
+    </div>
+</dialog>
+
+<script>
+    (() => {
+        const $ = (s) => document.querySelector(s);
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        const STATUS_LABELS = { PENDING: 'Pendente', IN_PROGRESS: 'Em execução', COMPLETED: 'Concluída' };
+        const PRIORITY_CLS = {
+            URGENT: 'bg-rose-950/80 text-rose-300 border-rose-800/70',
+            HIGH: 'bg-amber-950/80 text-amber-300 border-amber-800/70',
+            MEDIUM: 'bg-sky-950/80 text-sky-300 border-sky-800/70',
+            LOW: 'bg-slate-900 text-slate-300 border-slate-700'
+        };
+        const STATUS_CLS = {
+            PENDING: 'bg-amber-950/30 text-amber-300 border-amber-800/40',
+            IN_PROGRESS: 'bg-sky-950/40 text-sky-300 border-sky-800/50',
+            COMPLETED: 'bg-[#bef264]/10 text-[#bef264] border-[#bef264]/40'
+        };
+
+        const state = {
+            tasks: [],
+            queue: [],
+            loading: true,
+            busy: false,
+            queueView: 'list',
+            filters: { status: 'ALL', priority: 'ALL' },
+            selectedTaskId: null,
+            highlightedTaskId: null,
+            pendingDeleteId: null
+        };
+
+        async function req(url, opts = {}) {
+            const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(data.message || data.error || `Erro ${res.status}`);
+            }
+            if (res.status === 204) return null;
+            const txt = await res.text();
+            return txt ? JSON.parse(txt) : null;
+        }
+
+        const api = {
+            listTasks: () => req('/api/tasks'),
+            getTask: (id) => req(`/api/tasks/${id}`),
+            createTask: (p) => req('/api/tasks', { method: 'POST', body: JSON.stringify(p) }),
+            updateTask: (id, p) => req(`/api/tasks/${id}`, { method: 'PUT', body: JSON.stringify(p) }),
+            updateStatus: (id, status) => req(`/api/tasks/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+            deleteTask: (id) => req(`/api/tasks/${id}`, { method: 'DELETE' }),
+            createSubtask: (id, p) => req(`/api/tasks/${id}/subtasks`, { method: 'POST', body: JSON.stringify(p) }),
+            completeSubtask: (id, sid) => req(`/api/tasks/${id}/subtasks/${sid}/complete`, { method: 'PATCH' }),
+            deleteSubtask: (id, sid) => req(`/api/tasks/${id}/subtasks/${sid}`, { method: 'DELETE' }),
+            listQueue: () => req('/api/execution-queue'),
+            enqueue: (id) => req(`/api/execution-queue/${id}`, { method: 'POST' }),
+            executeNext: () => req('/api/execution-queue/execute', { method: 'POST' })
+        };
+
+        let timer = null;
+        function notify(msg, type = 'info') {
+            const banner = $('#feedbackBanner');
+            clearTimeout(timer);
+            if (!msg) return banner.classList.add('hidden');
+            const styles = {
+                success: 'border-[#bef264]/50 bg-[#bef264]/10 text-[#d9f99d]',
+                error: 'border-rose-600/70 bg-rose-950/70 text-rose-200',
+                info: 'border-amber-600/70 bg-amber-950/60 text-amber-200'
             };
+            banner.className = `rounded-sm border px-4 py-2.5 text-xs flex items-center justify-between gap-3 ${styles[type]}`;
+            $('#feedbackText').textContent = msg;
+            banner.classList.remove('hidden');
+            if (type === 'success') timer = setTimeout(() => banner.classList.add('hidden'), 4000);
+        }
 
-            const STATUS_LABELS = {
-                PENDING: 'Pendente',
-                IN_PROGRESS: 'Em execução',
-                COMPLETED: 'Concluída'
-            };
+        const badge = (txt, map) => `<span class="inline-flex items-center rounded-sm border px-1.5 py-0.5 text-[10px] font-mono font-medium ${map[txt] || 'border-slate-700 text-slate-300'}">${esc(txt)}</span>`;
+        const statusBadge = (s) => `<span class="inline-flex items-center rounded-sm border px-1.5 py-0.5 text-[10px] font-mono ${STATUS_CLS[s] || ''}">${esc(STATUS_LABELS[s] || s)}</span>`;
+        const isQueued = (id) => state.queue.some((q) => q.id === id);
 
-            const PRIORITY_CLASSES = {
-                URGENT: 'bg-rose-950/70 text-rose-300 border-rose-800/70',
-                HIGH: 'bg-amber-950/70 text-amber-300 border-amber-800/70',
-                MEDIUM: 'bg-sky-950/70 text-sky-300 border-sky-800/70',
-                LOW: 'bg-slate-800/80 text-slate-300 border-slate-700'
-            };
+        function subStats(task) {
+            const subs = task.subtasks || [];
+            const done = subs.filter((s) => s.completed).length;
+            return { total: subs.length, done, pct: subs.length ? Math.round((done / subs.length) * 100) : 0 };
+        }
 
-            const STATUS_CLASSES = {
-                PENDING: 'bg-amber-950/40 text-amber-200 border-amber-800/50',
-                IN_PROGRESS: 'bg-sky-950/50 text-sky-300 border-sky-800/60',
-                COMPLETED: 'bg-[#bef264]/15 text-[#bef264] border-[#bef264]/30'
-            };
-
-            const state = {
-                tasks: [],
-                queue: [],
-                loading: true,
-                busy: false,
-                filters: {
-                    search: '',
-                    status: 'ALL',
-                    priority: 'ALL'
-                },
-                selectedTaskId: null,
-                pendingDeleteId: null
-            };
-
-            const $ = (selector) => document.querySelector(selector);
-            const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;'
-            }[ch]));
-
-            // Camada HTTP centralizada e reutilizável
-            async function apiRequest(url, options = {}) {
-                const response = await fetch(url, {
-                    headers: {
-                        'Content-Type': 'application/json',
-                        ...(options.headers || {})
-                    },
-                    ...options
-                });
-
-                if (!response.ok) {
-                    let message = `Erro ${response.status}`;
-                    try {
-                        const data = await response.json();
-                        message = data.message || data.error || message;
-                    } catch {
-                        // Mantém mensagem padrão do status HTTP
-                    }
-                    throw new Error(message);
-                }
-
-                if (response.status === 204) {
-                    return null;
-                }
-                return response.json();
+        function renderNextTask() {
+            const el = $('#nextTaskContainer');
+            if (state.loading && !state.queue.length) {
+                el.innerHTML = `<p class="text-xs text-slate-400">Carregando...</p>`;
+                return;
             }
-
-            const api = {
-                listTasks: () => apiRequest(ENDPOINTS.tasks),
-                createTask: (payload) => apiRequest(ENDPOINTS.tasks, {
-                    method: 'POST',
-                    body: JSON.stringify(payload)
-                }),
-                updateTask: (id, payload) => apiRequest(`${ENDPOINTS.tasks}/${id}`, {
-                    method: 'PUT',
-                    body: JSON.stringify(payload)
-                }),
-                updateTaskStatus: (id, status) => apiRequest(`${ENDPOINTS.tasks}/${id}/status`, {
-                    method: 'PATCH',
-                    body: JSON.stringify({ status })
-                }),
-                deleteTask: (id) => apiRequest(`${ENDPOINTS.tasks}/${id}`, {
-                    method: 'DELETE'
-                }),
-                listSubtasks: (taskId) => apiRequest(`${ENDPOINTS.tasks}/${taskId}/subtasks`),
-                createSubtask: (taskId, payload) => apiRequest(`${ENDPOINTS.tasks}/${taskId}/subtasks`, {
-                    method: 'POST',
-                    body: JSON.stringify(payload)
-                }),
-                completeSubtask: (taskId, subtaskId) => apiRequest(
-                    `${ENDPOINTS.tasks}/${taskId}/subtasks/${subtaskId}/complete`,
-                    { method: 'PATCH' }
-                ),
-                deleteSubtask: (taskId, subtaskId) => apiRequest(
-                    `${ENDPOINTS.tasks}/${taskId}/subtasks/${subtaskId}`,
-                    { method: 'DELETE' }
-                ),
-                listQueue: () => apiRequest(ENDPOINTS.queue),
-                enqueueTask: (taskId) => apiRequest(`${ENDPOINTS.queue}/${taskId}`, {
-                    method: 'POST'
-                }),
-                executeNext: () => apiRequest(`${ENDPOINTS.queue}/execute`, {
-                    method: 'POST'
-                })
-            };
-
-            let feedbackTimer = null;
-            function showFeedback(message, type = 'info') {
-                const banner = $('#feedbackBanner');
-                const icon = $('#feedbackIcon');
-                const text = $('#feedbackText');
-
-                if (feedbackTimer) {
-                    clearTimeout(feedbackTimer);
-                    feedbackTimer = null;
-                }
-
-                if (!message) {
-                    banner.classList.add('hidden');
-                    return;
-                }
-
-                const styles = {
-                    success: 'border-[#bef264]/40 bg-[#bef264]/10 text-[#d9f99d]',
-                    error: 'border-rose-700/70 bg-rose-950/60 text-rose-200',
-                    info: 'border-amber-700/70 bg-amber-950/50 text-amber-200'
-                };
-                const icons = {
-                    success: '✓',
-                    error: '!',
-                    info: 'i'
-                };
-
-                banner.className = `rounded-xl border p-3.5 text-sm flex items-start justify-between gap-3 ${styles[type] || styles.info}`;
-                icon.textContent = icons[type] || icons.info;
-                text.textContent = message;
-                banner.classList.remove('hidden');
-
-                if (type === 'success') {
-                    feedbackTimer = setTimeout(() => {
-                        banner.classList.add('hidden');
-                    }, 4500);
-                }
+            const next = state.queue[0];
+            if (!next) {
+                el.innerHTML = `<p class="text-xs text-slate-400 py-2">Nenhuma tarefa na fila de execução.</p>`;
+                return;
             }
-
-            function getSubtaskStats(task) {
-                const subtasks = task.subtasks || [];
-                const total = subtasks.length;
-                const completed = subtasks.filter((s) => s.completed).length;
-                const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
-                return { total, completed, percent };
-            }
-
-            function isQueued(taskId) {
-                return state.queue.some((q) => q.id === taskId);
-            }
-
-            function renderBadge(label, classMap, fallback = 'bg-slate-800 text-slate-300 border-slate-700') {
-                const cls = classMap[label] || fallback;
-                return `<span class="inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}">${esc(label)}</span>`;
-            }
-
-            function renderStatusBadge(status) {
-                const cls = STATUS_CLASSES[status] || 'bg-slate-800 text-slate-300 border-slate-700';
-                const label = STATUS_LABELS[status] || status;
-                return `<span class="inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${cls}">${esc(label)}</span>`;
-            }
-
-            function renderIndicators() {
-                if (state.loading && state.tasks.length === 0) {
-                    $('#statTotal').textContent = '...';
-                    $('#statPending').textContent = '...';
-                    $('#statInProgress').textContent = '...';
-                    $('#statCompleted').textContent = '...';
-                    return;
-                }
-
-                $('#statTotal').textContent = state.tasks.length;
-                $('#statPending').textContent = state.tasks.filter((t) => t.status === 'PENDING').length;
-                $('#statInProgress').textContent = state.tasks.filter((t) => t.status === 'IN_PROGRESS').length;
-                $('#statCompleted').textContent = state.tasks.filter((t) => t.status === 'COMPLETED').length;
-            }
-
-            function renderNextTask() {
-                const container = $('#nextTaskContainer');
-                $('#queueSizeBadge').textContent = `${state.queue.length} ${state.queue.length === 1 ? 'tarefa' : 'tarefas'} na fila`;
-
-                if (state.loading && state.queue.length === 0) {
-                    container.innerHTML = `<p class="text-sm text-slate-400">Carregando fila de prioridade...</p>`;
-                    return;
-                }
-
-                const next = state.queue[0];
-                if (!next) {
-                    container.innerHTML = `
-                        <div class="rounded-lg border border-dashed border-[#293a30] bg-[#0b100d]/60 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div>
-                                <p class="text-sm font-medium text-slate-200">Nenhuma tarefa na fila de execução.</p>
-                                <p class="text-xs text-slate-400 mt-1">Adicione uma tarefa pendente à fila para habilitá-la para execução prioritária.</p>
-                            </div>
-                            <button type="button" disabled
-                                class="rounded-lg bg-[#bef264] text-[#0b100d] px-4 py-2.5 text-sm font-semibold shrink-0">
-                                Executar próxima tarefa
+            el.innerHTML = `
+                    <div class="rounded-sm border border-[#bef264]/35 bg-[#080b09] p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono text-xs font-bold text-[#bef264]">#${esc(next.id)}</span>
+                            <div class="flex gap-1.5">${badge(next.priority, PRIORITY_CLS)} ${statusBadge(next.status)}</div>
+                        </div>
+                        <h3 class="text-base font-bold text-[#e6ede6] break-words">${esc(next.title)}</h3>
+                        ${next.description ? `<p class="text-xs text-slate-400 line-clamp-2">${esc(next.description)}</p>` : ''}
+                        <div class="flex gap-2 pt-1">
+                            <button id="executeNextBtn" type="button" ${state.busy ? 'disabled' : ''} class="flex-1 rounded-sm bg-[#bef264] hover:bg-[#d9f99d] text-[#080b09] px-3 py-2 text-xs font-bold">
+                                ▶ Executar próxima
                             </button>
-                        </div>
-                    `;
-                    return;
-                }
-
-                container.innerHTML = `
-                    <div class="rounded-lg border border-[#bef264]/35 bg-[#0b100d] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div class="space-y-2 min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-mono text-xs font-semibold text-[#bef264]">#${esc(next.id)}</span>
-                                ${renderBadge(next.priority, PRIORITY_CLASSES)}
-                                ${renderStatusBadge(next.status)}
-                            </div>
-                            <h3 class="text-lg font-semibold text-[#e8eee8] break-words">${esc(next.title)}</h3>
-                            <p class="text-sm text-slate-400 break-words">${esc(next.description || 'Sem descrição informada.')}</p>
-                        </div>
-                        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
-                            <button type="button" data-action="details" data-id="${esc(next.id)}"
-                                class="rounded-lg border border-[#293a30] hover:border-[#bef264]/60 px-3.5 py-2.5 text-sm text-slate-200">
+                            <button type="button" data-action="details" data-id="${esc(next.id)}" class="rounded-sm border border-[#2b3c31] hover:border-[#bef264] px-3 py-2 text-xs text-slate-300">
                                 Detalhes
                             </button>
-                            <button id="executeNextBtn" type="button" ${state.busy ? 'disabled' : ''}
-                                class="rounded-lg bg-[#bef264] hover:bg-[#d9f99d] text-[#0b100d] px-4 py-2.5 text-sm font-semibold">
-                                Executar próxima tarefa
-                            </button>
                         </div>
                     </div>
                 `;
+        }
+
+        function renderTasks() {
+            document.querySelectorAll('.status-tab').forEach((b) => {
+                const active = b.dataset.status === state.filters.status;
+                b.className = active
+                    ? 'status-tab rounded-sm px-2.5 py-1 text-xs font-semibold border border-[#bef264]/50 bg-[#bef264]/15 text-[#bef264]'
+                    : 'status-tab rounded-sm px-2.5 py-1 text-xs border border-[#24332a] bg-[#080b09] text-slate-400 hover:text-slate-200';
+            });
+
+            const el = $('#tasksList');
+            if (state.loading && !state.tasks.length) {
+                el.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Carregando tarefas...</p>`;
+                return;
             }
 
-            function renderStatusTabs() {
-                document.querySelectorAll('.status-tab').forEach((btn) => {
-                    const active = btn.dataset.status === state.filters.status;
-                    btn.className = active
-                        ? 'status-tab rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold border border-[#bef264]/50 bg-[#bef264]/15 text-[#bef264]'
-                        : 'status-tab rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium border border-[#293a30] bg-[#0b100d] text-slate-300 hover:border-slate-500';
-                });
+            const list = state.tasks.filter((t) =>
+                (state.filters.status === 'ALL' || t.status === state.filters.status) &&
+                (state.filters.priority === 'ALL' || t.priority === state.filters.priority)
+            );
+
+            if (!list.length) {
+                el.innerHTML = `<p class="text-xs text-slate-400 text-center py-8 border border-dashed border-[#2b3c31] rounded-sm">Nenhuma tarefa encontrada.</p>`;
+                return;
             }
 
-            function getFilteredTasks() {
-                const query = state.filters.search.trim().toLowerCase();
-                return state.tasks.filter((task) => {
-                    if (state.filters.status !== 'ALL' && task.status !== state.filters.status) {
-                        return false;
-                    }
-                    if (state.filters.priority !== 'ALL' && task.priority !== state.filters.priority) {
-                        return false;
-                    }
-                    if (query) {
-                        const matchId = String(task.id).includes(query);
-                        const matchTitle = task.title.toLowerCase().includes(query);
-                        if (!matchId && !matchTitle) {
-                            return false;
-                        }
-                    }
-                    return true;
-                });
-            }
+            el.innerHTML = list.map((t) => {
+                const st = subStats(t);
+                const queued = isQueued(t.id);
+                const canQueue = t.status !== 'COMPLETED' && !queued;
+                const hi = state.highlightedTaskId === t.id;
 
-            function renderTasksList() {
-                const container = $('#tasksList');
-                renderStatusTabs();
-
-                if (state.loading && state.tasks.length === 0) {
-                    container.innerHTML = `
-                        <div class="rounded-lg border border-[#1d2922] bg-[#0b100d]/50 p-6 text-center text-sm text-slate-400">
-                            Carregando tarefas do servidor...
-                        </div>
-                    `;
-                    return;
-                }
-
-                if (state.tasks.length === 0) {
-                    container.innerHTML = `
-                        <div class="rounded-lg border border-dashed border-[#293a30] bg-[#0b100d]/50 p-8 text-center space-y-3">
-                            <p class="text-slate-200 font-medium">Nenhuma tarefa cadastrada ainda.</p>
-                            <p class="text-xs text-slate-400">Crie sua primeira tarefa para começar a organizar o fluxo de execução.</p>
-                            <button type="button" data-action="open-new-task"
-                                class="rounded-lg bg-[#bef264] hover:bg-[#d9f99d] text-[#0b100d] px-4 py-2 text-sm font-semibold">
-                                ＋ Nova tarefa
-                            </button>
-                        </div>
-                    `;
-                    return;
-                }
-
-                const filtered = getFilteredTasks();
-                if (filtered.length === 0) {
-                    container.innerHTML = `
-                        <div class="rounded-lg border border-dashed border-[#293a30] bg-[#0b100d]/50 p-6 text-center space-y-2.5">
-                            <p class="text-sm text-slate-300">Nenhuma tarefa corresponde aos filtros atuais.</p>
-                            <button type="button" data-action="clear-filters"
-                                class="rounded-lg border border-[#293a30] hover:border-[#bef264]/60 px-3 py-1.5 text-xs text-[#bef264]">
-                                Limpar filtros
-                            </button>
-                        </div>
-                    `;
-                    return;
-                }
-
-                container.innerHTML = filtered.map((task) => {
-                    const stats = getSubtaskStats(task);
-                    const queued = isQueued(task.id);
-                    const canEnqueue = task.status !== 'COMPLETED' && !queued;
-
-                    return `
-                        <article class="rounded-xl border border-[#293a30] bg-[#0b100d]/80 p-4 sm:p-5 space-y-4">
-                            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                                <div class="space-y-1.5 min-w-0 flex-1">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="font-mono text-xs font-semibold text-[#bef264]">#${esc(task.id)}</span>
-                                        ${renderBadge(task.priority, PRIORITY_CLASSES)}
-                                        ${renderStatusBadge(task.status)}
-                                        ${queued ? '<span class="inline-flex items-center rounded-md border border-[#bef264]/30 bg-[#bef264]/10 px-2 py-0.5 text-xs text-[#bef264]">Na fila</span>' : ''}
+                return `
+                        <article id="task-card-${esc(t.id)}" class="rounded-sm border-l-2 ${hi ? 'border-l-[#bef264] border border-[#bef264]/70 bg-[#111914]' : 'border-l-[#3b5243] hover:border-l-[#bef264] border border-[#1d2922] bg-[#090d0a]'} p-3.5 space-y-2.5">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="font-mono text-xs text-[#bef264]">#${esc(t.id)}</span>
+                                        ${badge(t.priority, PRIORITY_CLS)}
+                                        ${statusBadge(t.status)}
+                                        ${queued ? '<span class="rounded-sm border border-[#bef264]/40 bg-[#bef264]/10 px-1.5 py-0.5 text-[10px] font-mono text-[#bef264]">Na fila</span>' : ''}
                                     </div>
-                                    <h3 class="text-base sm:text-lg font-semibold text-[#e8eee8] break-words">${esc(task.title)}</h3>
-                                    <p class="text-sm text-slate-400 break-words">${esc(task.description || 'Sem descrição.')}</p>
+                                    <h3 class="text-sm font-bold text-[#e6ede6] break-words">${esc(t.title)}</h3>
+                                    ${t.description ? `<p class="text-xs text-slate-400 line-clamp-2">${esc(t.description)}</p>` : ''}
                                 </div>
 
-                                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                    <button type="button" data-action="details" data-id="${esc(task.id)}"
-                                        class="rounded-lg border border-[#293a30] hover:border-[#bef264]/60 bg-[#111914] px-3 py-1.5 text-xs sm:text-sm text-slate-200">
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <select data-action="change-status" data-id="${esc(t.id)}" ${state.busy ? 'disabled' : ''} class="rounded-sm border border-[#2b3c31] bg-[#0e1410] px-2 py-1 text-xs text-slate-300">
+                                        <option value="PENDING" ${t.status === 'PENDING' ? 'selected' : ''}>Pendente</option>
+                                        <option value="IN_PROGRESS" ${t.status === 'IN_PROGRESS' ? 'selected' : ''}>Em execução</option>
+                                        <option value="COMPLETED" ${t.status === 'COMPLETED' ? 'selected' : ''}>Concluída</option>
+                                    </select>
+
+                                    <button type="button" data-action="details" data-id="${esc(t.id)}" class="rounded-sm border border-[#2b3c31] hover:border-[#bef264] bg-[#0e1410] px-2.5 py-1 text-xs text-slate-200">
                                         Detalhes
                                     </button>
-                                    <button type="button" data-action="edit" data-id="${esc(task.id)}"
-                                        class="rounded-lg border border-[#293a30] hover:border-slate-500 bg-[#111914] px-3 py-1.5 text-xs sm:text-sm text-slate-200">
-                                        Editar
-                                    </button>
-                                    <select data-action="change-status" data-id="${esc(task.id)}" ${state.busy ? 'disabled' : ''}
-                                        aria-label="Alterar status da tarefa #${esc(task.id)}"
-                                        class="rounded-lg border border-[#293a30] bg-[#111914] px-2.5 py-1.5 text-xs sm:text-sm text-slate-200">
-                                        <option value="PENDING" ${task.status === 'PENDING' ? 'selected' : ''}>Pendente</option>
-                                        <option value="IN_PROGRESS" ${task.status === 'IN_PROGRESS' ? 'selected' : ''}>Em execução</option>
-                                        <option value="COMPLETED" ${task.status === 'COMPLETED' ? 'selected' : ''}>Concluída</option>
-                                    </select>
-                                    <button type="button" data-action="add-subtask" data-id="${esc(task.id)}"
-                                        class="rounded-lg border border-[#bef264]/40 hover:bg-[#bef264]/10 px-3 py-1.5 text-xs sm:text-sm text-[#bef264]">
-                                        ＋ Subtarefa
-                                    </button>
-                                    ${canEnqueue ? `
-                                        <button type="button" data-action="enqueue" data-id="${esc(task.id)}" ${state.busy ? 'disabled' : ''}
-                                            class="rounded-lg border border-sky-700/60 hover:bg-sky-950/50 px-3 py-1.5 text-xs sm:text-sm text-sky-300">
-                                            Enfileirar
-                                        </button>
-                                    ` : ''}
-                                    <button type="button" data-action="delete" data-id="${esc(task.id)}" ${state.busy ? 'disabled' : ''}
-                                        class="rounded-lg border border-rose-900/60 hover:bg-rose-950/60 px-3 py-1.5 text-xs sm:text-sm text-rose-300">
-                                        Excluir
-                                    </button>
+
+                                    <details class="action-menu relative">
+                                        <summary class="rounded-sm border border-[#2b3c31] hover:border-slate-500 bg-[#0e1410] px-2 py-1 text-xs text-slate-400 hover:text-white cursor-pointer select-none">⋮</summary>
+                                        <div class="absolute right-0 mt-1 w-40 rounded-sm border border-[#2b3c31] bg-[#0e1410] shadow-xl py-1 z-20 text-xs">
+                                            <button type="button" data-action="add-subtask" data-id="${esc(t.id)}" class="w-full text-left px-3 py-1.5 text-[#bef264] hover:bg-[#17221b]">＋ Subtarefa</button>
+                                            ${canQueue ? `<button type="button" data-action="enqueue" data-id="${esc(t.id)}" class="w-full text-left px-3 py-1.5 text-sky-300 hover:bg-[#17221b]">↑ Enfileirar</button>` : ''}
+                                            <button type="button" data-action="edit" data-id="${esc(t.id)}" class="w-full text-left px-3 py-1.5 text-slate-200 hover:bg-[#17221b]">✎ Editar</button>
+                                            <button type="button" data-action="delete" data-id="${esc(t.id)}" class="w-full text-left px-3 py-1.5 text-rose-400 hover:bg-rose-950/60">✕ Excluir</button>
+                                        </div>
+                                    </details>
                                 </div>
                             </div>
 
-                            <!-- Progresso das subtarefas -->
-                            <div class="pt-3 border-t border-[#1d2922] flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-                                <div class="flex items-center justify-between text-xs text-slate-400 sm:w-52 shrink-0">
-                                    <span>Subtarefas</span>
-                                    <span class="font-mono text-slate-300">${stats.completed}/${stats.total} (${stats.percent}%)</span>
+                            ${st.total > 0 ? `
+                                <div class="pt-2 border-t border-[#16201a] flex items-center gap-2.5">
+                                    <span class="text-[11px] font-mono text-slate-400">${st.done}/${st.total}</span>
+                                    <div class="flex-1 h-1 bg-[#131c16]"><div class="h-full bg-[#bef264]" style="width:${st.pct}%"></div></div>
                                 </div>
-                                <div class="w-full h-2 rounded-full bg-[#111914] border border-[#1d2922] overflow-hidden">
-                                    <div class="h-full bg-[#bef264] transition-all duration-300" style="width: ${stats.percent}%"></div>
-                                </div>
-                            </div>
+                            ` : ''}
                         </article>
                     `;
-                }).join('');
+            }).join('');
+        }
+
+        function renderQueue() {
+            document.querySelectorAll('.queue-view-btn').forEach((b) => {
+                const active = b.dataset.queueView === state.queueView;
+                b.className = active ? 'queue-view-btn px-2.5 py-0.5 font-bold bg-[#18241c] text-[#bef264]' : 'queue-view-btn px-2.5 py-0.5 text-slate-400';
+            });
+
+            $('#queueList').classList.toggle('hidden', state.queueView !== 'list');
+            $('#queueTreeView').classList.toggle('hidden', state.queueView !== 'tree');
+
+            const el = $('#queueList');
+            if (!state.queue.length) {
+                el.innerHTML = `<p class="text-xs text-slate-500 text-center py-4 border border-dashed border-[#2b3c31] rounded-sm">Fila vazia.</p>`;
+                drawTree([]);
+                return;
             }
 
-            function renderQueueSection() {
-                const listEl = $('#queueList');
-                const svg = $('#heapTreeSvg');
-
-                if (state.loading && state.queue.length === 0) {
-                    listEl.innerHTML = `<p class="text-sm text-slate-400">Carregando fila de execução...</p>`;
-                    drawHeapTree(svg, []);
-                    return;
-                }
-
-                if (state.queue.length === 0) {
-                    listEl.innerHTML = `
-                        <div class="rounded-lg border border-dashed border-[#293a30] bg-[#0b100d]/50 p-5 text-center text-sm text-slate-400">
-                            A fila de execução está vazia no momento.
+            el.innerHTML = state.queue.map((t, i) => `
+                    <div data-action="details" data-id="${esc(t.id)}" class="cursor-pointer rounded-sm border ${i === 0 ? 'border-[#bef264]/50 bg-[#bef264]/5' : 'border-[#1b261f] hover:border-[#2b3c31] bg-[#080b09]'} px-3 py-2 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="font-mono text-[11px] font-bold w-5 h-5 flex items-center justify-center shrink-0 ${i === 0 ? 'bg-[#bef264] text-[#080b09]' : 'bg-[#0e1410] border border-[#2b3c31] text-slate-400'}">${i + 1}</span>
+                            <p class="text-xs font-medium text-[#e6ede6] truncate"><span class="font-mono text-slate-500 mr-1">#${esc(t.id)}</span>${esc(t.title)}</p>
                         </div>
-                    `;
-                    drawHeapTree(svg, []);
-                    return;
-                }
+                        ${badge(t.priority, PRIORITY_CLS)}
+                    </div>
+                `).join('');
 
-                listEl.innerHTML = state.queue.map((task, idx) => {
-                    const isFirst = idx === 0;
-                    return `
-                        <div class="rounded-lg border ${isFirst ? 'border-[#bef264]/60 bg-[#bef264]/5' : 'border-[#293a30] bg-[#0b100d]/70'} p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="flex items-start sm:items-center gap-3 min-w-0">
-                                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md shrink-0 ${isFirst ? 'bg-[#bef264] text-[#0b100d]' : 'bg-[#111914] border border-[#293a30] text-slate-300'}">
-                                    ${idx + 1}º
-                                </span>
-                                <div class="min-w-0">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="font-mono text-xs text-[#bef264]">#${esc(task.id)}</span>
-                                        <span class="font-medium text-sm text-[#e8eee8] truncate">${esc(task.title)}</span>
-                                        ${isFirst ? '<span class="text-[11px] font-semibold uppercase tracking-wide text-[#bef264]">• Próxima</span>' : ''}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-                                ${renderBadge(task.priority, PRIORITY_CLASSES)}
-                                ${renderStatusBadge(task.status)}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+            drawTree(state.queue);
+        }
 
-                drawHeapTree(svg, state.queue);
+        function drawTree(items) {
+            const svg = $('#heapTreeSvg');
+            if (!items.length) {
+                svg.setAttribute('viewBox', '0 0 480 120');
+                svg.innerHTML = '<text x="240" y="64" text-anchor="middle" fill="#64748b" font-size="11">Heap vazio</text>';
+                return;
             }
+            const depth = Math.floor(Math.log2(items.length)) + 1;
+            const width = Math.max(480, Math.pow(2, depth - 1) * 120);
+            const height = depth * 80 + 24;
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
 
-            function drawHeapTree(svg, items) {
-                if (!items.length) {
-                    svg.setAttribute('viewBox', '0 0 640 160');
-                    svg.innerHTML = '<text x="320" y="84" text-anchor="middle" fill="#64748b" font-size="13">Nenhum elemento no Heap da fila de execução.</text>';
-                    return;
-                }
+            const pos = items.map((task, i) => {
+                const lvl = Math.floor(Math.log2(i + 1));
+                const nodes = Math.pow(2, lvl);
+                const idx = i - (nodes - 1);
+                return { x: (width / nodes) * (idx + 0.5), y: 34 + lvl * 80, task, i };
+            });
 
-                const maxNodes = items.length;
-                const depth = Math.floor(Math.log2(maxNodes)) + 1;
-                const leafSlots = Math.pow(2, depth - 1);
-                const width = Math.max(640, leafSlots * 136);
-                const levelHeight = 96;
-                const height = depth * levelHeight + 36;
+            let edges = '', nodes = '';
+            pos.forEach((p, i) => {
+                [2 * i + 1, 2 * i + 2].forEach((c) => {
+                    if (c < pos.length) edges += `<line x1="${p.x}" y1="${p.y + 19}" x2="${pos[c].x}" y2="${pos[c].y - 19}" stroke="#2b3c31" stroke-width="1.5" stroke-dasharray="3 2" />`;
+                });
+                const root = p.i === 0;
+                const title = p.task.title.length > 12 ? p.task.title.slice(0, 11) + '…' : p.task.title;
+                nodes += `
+                        <g class="cursor-pointer" data-heap-id="${esc(p.task.id)}">
+                            <rect x="${p.x - 50}" y="${p.y - 19}" width="100" height="38" rx="2" fill="${root ? '#152119' : '#0e1410'}" stroke="${root ? '#bef264' : '#35493d'}" stroke-width="${root ? 1.8 : 1.2}" />
+                            <text x="${p.x}" y="${p.y - 3}" text-anchor="middle" fill="${root ? '#bef264' : '#cbd5e1'}" font-size="10" font-weight="bold">#${esc(p.task.id)} · ${esc(p.task.priority)}</text>
+                            <text x="${p.x}" y="${p.y + 11}" text-anchor="middle" fill="#94a3b8" font-size="9.5">${esc(title)}</text>
+                        </g>`;
+            });
+            svg.innerHTML = edges + nodes;
+        }
 
-                svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        function renderDetails() {
+            const dlg = $('#detailsDialog');
+            if (!dlg.open || state.selectedTaskId == null) return;
+            const t = state.tasks.find((x) => x.id === state.selectedTaskId);
+            if (!t) return dlg.close();
 
-                const positions = [];
-                for (let i = 0; i < maxNodes; i++) {
-                    const level = Math.floor(Math.log2(i + 1));
-                    const levelStart = Math.pow(2, level) - 1;
-                    const indexInLevel = i - levelStart;
-                    const nodesInLevel = Math.pow(2, level);
-                    const slotWidth = width / nodesInLevel;
-                    const x = slotWidth * (indexInLevel + 0.5);
-                    const y = 44 + level * levelHeight;
-                    positions.push({ x, y, task: items[i], index: i });
-                }
+            const subs = t.subtasks || [];
+            const canQueue = t.status !== 'COMPLETED' && !isQueued(t.id);
 
-                let edges = '';
-                for (let i = 0; i < maxNodes; i++) {
-                    const left = 2 * i + 1;
-                    const right = 2 * i + 2;
-                    const parent = positions[i];
-                    if (left < maxNodes) {
-                        const child = positions[left];
-                        edges += `<line x1="${parent.x}" y1="${parent.y + 24}" x2="${child.x}" y2="${child.y - 24}" stroke="#293a30" stroke-width="2" />`;
-                    }
-                    if (right < maxNodes) {
-                        const child = positions[right];
-                        edges += `<line x1="${parent.x}" y1="${parent.y + 24}" x2="${child.x}" y2="${child.y - 24}" stroke="#293a30" stroke-width="2" />`;
-                    }
-                }
-
-                let nodes = '';
-                for (const pos of positions) {
-                    const isRoot = pos.index === 0;
-                    const stroke = isRoot ? '#bef264' : '#293a30';
-                    const fill = isRoot ? '#18241c' : '#111914';
-                    const idFill = isRoot ? '#bef264' : '#cbd5e1';
-                    const shortTitle = pos.task.title.length > 14
-                        ? `${pos.task.title.slice(0, 13)}…`
-                        : pos.task.title;
-
-                    nodes += `
-                        <g class="cursor-pointer" data-heap-id="${esc(pos.task.id)}">
-                            <rect x="${pos.x - 56}" y="${pos.y - 24}" width="112" height="48" rx="10"
-                                fill="${fill}" stroke="${stroke}" stroke-width="${isRoot ? 2 : 1.5}" />
-                            <text x="${pos.x}" y="${pos.y - 5}" text-anchor="middle" fill="${idFill}" font-size="11" font-weight="bold">
-                                #${esc(pos.task.id)} · ${esc(pos.task.priority)}
-                            </text>
-                            <text x="${pos.x}" y="${pos.y + 12}" text-anchor="middle" fill="#94a3b8" font-size="10">
-                                ${esc(shortTitle)}
-                            </text>
-                        </g>
-                    `;
-                }
-
-                svg.innerHTML = edges + nodes;
-            }
-
-            function renderDetailsModal() {
-                const dialog = $('#detailsDialog');
-                if (!dialog.open || state.selectedTaskId == null) {
-                    return;
-                }
-
-                const task = state.tasks.find((t) => t.id === state.selectedTaskId);
-                if (!task) {
-                    dialog.close();
-                    state.selectedTaskId = null;
-                    return;
-                }
-
-                const subtasks = task.subtasks || [];
-                const stats = getSubtaskStats(task);
-                const queued = isQueued(task.id);
-                const canEnqueue = task.status !== 'COMPLETED' && !queued;
-
-                const linkedListHtml = subtasks.length
-                    ? `
-                        <div class="space-y-0">
-                            ${subtasks.map((sub, idx) => `
-                                <div class="relative">
-                                    <div class="rounded-lg border ${sub.completed ? 'border-[#1d2922] bg-[#0b100d]/60' : 'border-[#293a30] bg-[#0b100d]'} p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                        <div class="flex items-start gap-3 min-w-0">
-                                            <span class="font-mono text-[11px] px-2 py-0.5 rounded border shrink-0 mt-0.5 ${sub.completed ? 'border-[#bef264]/30 text-[#bef264] bg-[#bef264]/10' : 'border-[#293a30] text-slate-400 bg-[#111914]'}">
-                                                ${idx === 0 ? 'HEAD' : `NÓ ${idx + 1}`}
-                                            </span>
-                                            <div class="min-w-0">
-                                                <p class="text-sm font-medium ${sub.completed ? 'line-through text-slate-500' : 'text-[#e8eee8]'} break-words">
-                                                    ${esc(sub.title)}
-                                                </p>
-                                                ${sub.description ? `<p class="text-xs text-slate-400 mt-0.5 break-words">${esc(sub.description)}</p>` : ''}
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-                                            ${sub.completed
-                                                ? '<span class="text-xs font-medium text-[#bef264]">✓ Concluída</span>'
-                                                : `<button type="button" data-action="complete-subtask" data-task-id="${esc(task.id)}" data-subtask-id="${esc(sub.id)}" ${state.busy ? 'disabled' : ''} class="rounded-lg border border-[#bef264]/40 hover:bg-[#bef264]/15 px-3 py-1.5 text-xs font-medium text-[#bef264]">Concluir</button>`
-                                            }
-                                            <button type="button" data-action="delete-subtask" data-task-id="${esc(task.id)}" data-subtask-id="${esc(sub.id)}" ${state.busy ? 'disabled' : ''}
-                                                class="rounded-lg border border-rose-900/60 hover:bg-rose-950/60 px-2.5 py-1.5 text-xs text-rose-300" title="Remover subtarefa">
-                                                Remover
-                                            </button>
-                                        </div>
-                                    </div>
-                                    ${idx < subtasks.length - 1
-                                        ? '<div class="flex justify-center py-1"><span class="text-xs font-mono text-[#293a30]">↓ próximo</span></div>'
-                                        : '<div class="flex justify-center pt-1.5"><span class="text-[11px] font-mono text-slate-500">→ NULL</span></div>'
-                                    }
-                                </div>
-                            `).join('')}
-                        </div>
-                    `
-                    : `
-                        <div class="rounded-lg border border-dashed border-[#293a30] bg-[#0b100d]/50 p-6 text-center text-sm text-slate-400">
-                            Nenhuma subtarefa cadastrada na Lista Encadeada desta tarefa.
-                        </div>
-                    `;
-
-                $('#detailsContent').innerHTML = `
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="space-y-1.5 min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-mono text-xs font-semibold text-[#bef264]">#${esc(task.id)}</span>
-                                ${renderBadge(task.priority, PRIORITY_CLASSES)}
-                                ${renderStatusBadge(task.status)}
+            $('#detailsContent').innerHTML = `
+                    <div class="flex items-start justify-between gap-3 border-b border-[#1b261f] pb-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-mono text-xs font-bold text-[#bef264]">#${esc(t.id)}</span>
+                                ${badge(t.priority, PRIORITY_CLS)} ${statusBadge(t.status)}
                             </div>
-                            <h2 class="text-xl font-bold text-[#e8eee8] break-words">${esc(task.title)}</h2>
+                            <h2 class="text-base font-bold text-[#e6ede6]">${esc(t.title)}</h2>
                         </div>
-                        <button type="button" id="closeDetailsBtn" class="text-slate-400 hover:text-white px-2 py-1" aria-label="Fechar detalhes">✕</button>
+                        <button type="button" id="closeDetailsBtn" class="text-slate-400 hover:text-white text-xs">✕</button>
                     </div>
 
-                    <p class="text-sm text-slate-300 bg-[#0b100d] border border-[#1d2922] rounded-lg p-3.5 break-words">
-                        ${esc(task.description || 'Sem descrição informada.')}
-                    </p>
+                    ${t.description ? `<p class="text-xs text-slate-300 bg-[#080b09] border border-[#1b261f] p-3 rounded-sm">${esc(t.description)}</p>` : ''}
 
-                    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#1d2922] bg-[#0b100d]/70 p-3.5">
-                        <div class="space-y-1 flex-1 min-w-[200px]">
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="text-slate-300 font-medium">Progresso das subtarefas</span>
-                                <span class="font-mono text-[#bef264]">
-                                    ${stats.total > 0 ? `${stats.completed} de ${stats.total} etapas concluídas — ${stats.percent}%` : '0 etapas'}
-                                </span>
-                            </div>
-                            <div class="w-full h-2 rounded-full bg-[#111914] border border-[#1d2922] overflow-hidden">
-                                <div class="h-full bg-[#bef264] transition-all duration-300" style="width: ${stats.percent}%"></div>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" data-action="edit" data-id="${esc(task.id)}"
-                                class="rounded-lg border border-[#293a30] hover:border-slate-500 px-3 py-2 text-xs font-medium text-slate-200">
-                                Editar
-                            </button>
-                            ${canEnqueue ? `
-                                <button type="button" data-action="enqueue" data-id="${esc(task.id)}" ${state.busy ? 'disabled' : ''}
-                                    class="rounded-lg border border-sky-700/60 hover:bg-sky-950/50 px-3 py-2 text-xs font-medium text-sky-300">
-                                    Enfileirar
-                                </button>
-                            ` : ''}
-                            <button type="button" data-action="add-subtask" data-id="${esc(task.id)}"
-                                class="rounded-lg bg-[#bef264] hover:bg-[#d9f99d] text-[#0b100d] px-3 py-2 text-xs font-semibold">
-                                ＋ Nova subtarefa
-                            </button>
-                        </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-action="add-subtask" data-id="${esc(t.id)}" class="rounded-sm bg-[#bef264] text-[#080b09] px-3 py-1.5 text-xs font-bold">＋ Subtarefa</button>
+                        ${canQueue ? `<button type="button" data-action="enqueue" data-id="${esc(t.id)}" class="rounded-sm border border-sky-800/70 text-sky-300 px-2.5 py-1.5 text-xs">Enfileirar</button>` : ''}
+                        <button type="button" data-action="edit" data-id="${esc(t.id)}" class="rounded-sm border border-[#2b3c31] text-slate-200 px-2.5 py-1.5 text-xs">Editar</button>
                     </div>
 
-                    <div class="space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-semibold text-slate-200">Etapas (Lista Encadeada)</h3>
-                            <span class="text-xs font-mono text-slate-500">Ordem sequencial</span>
-                        </div>
-                        ${linkedListHtml}
+                    <div class="space-y-1.5">
+                        <h3 class="text-xs font-semibold text-slate-400">Subtarefas (Lista Encadeada)</h3>
+                        ${subs.length ? subs.map((s, idx) => `
+                            <div class="rounded-sm border border-[#2b3c31] bg-[#080b09] p-2.5 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="font-mono text-[10px] px-1.5 py-0.5 border border-[#2b3c31] text-slate-400">${idx === 0 ? 'HEAD' : idx + 1}</span>
+                                    <span class="text-xs ${s.completed ? 'line-through text-slate-500' : 'text-[#e6ede6]'} truncate">${esc(s.title)}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    ${s.completed ? '<span class="text-xs font-mono text-[#bef264]">✓</span>' : `<button type="button" data-action="complete-subtask" data-task-id="${esc(t.id)}" data-subtask-id="${esc(s.id)}" class="rounded-sm border border-[#bef264]/50 px-2 py-0.5 text-[11px] text-[#bef264]">Concluir</button>`}
+                                    <button type="button" data-action="delete-subtask" data-task-id="${esc(t.id)}" data-subtask-id="${esc(s.id)}" class="rounded-sm border border-rose-900/60 px-1.5 py-0.5 text-[11px] text-rose-400">✕</button>
+                                </div>
+                            </div>
+                        `).join('') : '<p class="text-xs text-slate-500 py-3 text-center border border-dashed border-[#2b3c31] rounded-sm">Nenhuma subtarefa.</p>'}
                     </div>
                 `;
+        }
+
+        function renderAll() {
+            renderNextTask();
+            renderTasks();
+            renderQueue();
+            renderDetails();
+        }
+
+        async function refreshAll(silent = false) {
+            if (!silent) { state.loading = true; renderAll(); }
+            try {
+                const [tasks, queue] = await Promise.all([api.listTasks(), api.listQueue()]);
+                state.tasks = (tasks || []).map((t) => ({ ...t, subtasks: Array.isArray(t.subtasks) ? t.subtasks : [] }));
+                state.queue = queue || [];
+                state.loading = false;
+                renderAll();
+            } catch (err) {
+                state.loading = false;
+                renderAll();
+                notify(`Erro ao conectar com a API: ${err.message}`, 'error');
+            }
+        }
+
+        const closeMenus = () => document.querySelectorAll('details.action-menu[open]').forEach((d) => d.removeAttribute('open'));
+
+        async function runBusy(fn) {
+            if (state.busy) return;
+            state.busy = true;
+            renderAll();
+            try { await fn(); } finally { state.busy = false; renderAll(); }
+        }
+
+        $('#refreshBtn').addEventListener('click', () => refreshAll());
+        $('#feedbackClose').addEventListener('click', () => notify(''));
+        $('#priorityFilter').addEventListener('change', (e) => { state.filters.priority = e.target.value; renderTasks(); });
+
+        $('#statusTabs').addEventListener('click', (e) => {
+            const tab = e.target.closest('.status-tab');
+            if (tab) { state.filters.status = tab.dataset.status; renderTasks(); }
+        });
+
+        $('#taskLookupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = Number($('#taskLookupId').value);
+            if (!Number.isInteger(id) || id <= 0) return notify('Informe um ID válido.', 'info');
+            try {
+                const task = await api.getTask(id);
+                state.filters = { status: 'ALL', priority: 'ALL' };
+                state.highlightedTaskId = task.id;
+                $('#priorityFilter').value = 'ALL';
+                renderTasks();
+                document.querySelector(`#task-card-${CSS.escape(String(task.id))}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                notify(`Tarefa #${task.id} encontrada na AVL.`, 'success');
+            } catch {
+                state.highlightedTaskId = null;
+                renderTasks();
+                notify(`ID #${id} não encontrado na AVL.`, 'error');
+            }
+        });
+
+        $('#newTaskBtn').addEventListener('click', () => {
+            closeMenus();
+            const f = $('#taskForm');
+            f.reset();
+            f.elements.taskId.value = '';
+            $('#taskDialogTitle').textContent = 'Nova tarefa';
+            $('#taskEditStatusWrap').classList.add('hidden');
+            $('#autoEnqueueWrap').classList.remove('hidden');
+            $('#taskDialog').showModal();
+        });
+
+        document.addEventListener('click', async (e) => {
+            if (!e.target.closest('details.action-menu')) closeMenus();
+
+            const qBtn = e.target.closest('.queue-view-btn');
+            if (qBtn) { state.queueView = qBtn.dataset.queueView; return renderQueue(); }
+
+            if (e.target.closest('#executeNextBtn')) {
+                return runBusy(async () => {
+                    const exec = await api.executeNext();
+                    await refreshAll(true);
+                    notify(exec ? `Tarefa #${exec.id} concluída.` : 'Fila vazia.', exec ? 'success' : 'info');
+                });
             }
 
-            function renderAll() {
-                renderIndicators();
-                renderNextTask();
-                renderTasksList();
-                renderQueueSection();
-                renderDetailsModal();
+            if (e.target.closest('#closeDetailsBtn')) { $('#detailsDialog').close(); state.selectedTaskId = null; return; }
+            const closeDlg = e.target.closest('.dialog-close');
+            if (closeDlg) return closeDlg.closest('dialog')?.close();
+
+            const heapNode = e.target.closest('[data-heap-id]');
+            if (heapNode) {
+                state.selectedTaskId = Number(heapNode.dataset.heapId);
+                $('#detailsDialog').showModal();
+                return renderDetails();
             }
 
-            async function refreshAll({ silent = false } = {}) {
-                if (!silent) {
-                    state.loading = true;
-                    renderAll();
-                }
+            const act = e.target.closest('[data-action]');
+            if (!act) return;
+            const { action, id, taskId, subtaskId } = act.dataset;
 
-                try {
-                    const [tasksList, queueList] = await Promise.all([
-                        api.listTasks(),
-                        api.listQueue()
-                    ]);
-
-                    state.tasks = (tasksList || []).map((task) => ({
-                        ...task,
-                        subtasks: Array.isArray(task.subtasks) ? task.subtasks : []
-                    }));
-                    state.queue = queueList || [];
-                    state.loading = false;
-                    renderAll();
-                } catch (error) {
-                    state.loading = false;
-                    renderAll();
-                    showFeedback(
-                        `Não foi possível carregar dados da API: ${error.message}. Verifique se o backend está em execução.`,
-                        'error'
-                    );
-                }
-            }
-
-            function openTaskModal() {
-                const form = $('#taskForm');
-                form.reset();
-                form.elements.taskId.value = '';
-                $('#taskDialogTitle').textContent = 'Nova tarefa';
-                $('#taskSubmitBtn').textContent = 'Criar tarefa';
-                $('#taskInitialStatusWrap').classList.remove('hidden');
-                $('#taskEditStatusWrap').classList.add('hidden');
-                $('#autoEnqueueWrap').classList.remove('hidden');
-                $('#taskDialog').showModal();
-            }
-
-            function openEditTaskModal(taskId) {
-                const task = state.tasks.find((t) => t.id === Number(taskId));
-                if (!task) return;
-                const form = $('#taskForm');
-                form.reset();
-                form.elements.taskId.value = task.id;
-                form.elements.title.value = task.title;
-                form.elements.description.value = task.description || '';
-                form.elements.priority.value = task.priority;
-                form.elements.status.value = task.status;
-                $('#taskDialogTitle').textContent = `Editar tarefa #${task.id}`;
-                $('#taskSubmitBtn').textContent = 'Salvar alterações';
-                $('#taskInitialStatusWrap').classList.add('hidden');
+            if (action === 'details') {
+                closeMenus();
+                state.selectedTaskId = Number(id);
+                if (!$('#detailsDialog').open) $('#detailsDialog').showModal();
+                renderDetails();
+            } else if (action === 'edit') {
+                closeMenus();
+                const t = state.tasks.find((x) => x.id === Number(id));
+                if (!t) return;
+                const f = $('#taskForm');
+                f.elements.taskId.value = t.id;
+                f.elements.title.value = t.title;
+                f.elements.description.value = t.description || '';
+                f.elements.priority.value = t.priority;
+                f.elements.status.value = t.status;
+                $('#taskDialogTitle').textContent = `Editar tarefa #${t.id}`;
                 $('#taskEditStatusWrap').classList.remove('hidden');
                 $('#autoEnqueueWrap').classList.add('hidden');
                 $('#taskDialog').showModal();
-            }
-
-            function openSubtaskModal(taskId) {
-                const task = state.tasks.find((t) => t.id === Number(taskId));
-                if (!task) return;
-                const form = $('#subtaskForm');
-                form.reset();
-                form.elements.taskId.value = task.id;
-                $('#subtaskParentLabel').textContent = `Para tarefa #${task.id} — ${task.title}`;
+            } else if (action === 'add-subtask') {
+                closeMenus();
+                const t = state.tasks.find((x) => x.id === Number(id));
+                if (!t) return;
+                const f = $('#subtaskForm');
+                f.reset();
+                f.elements.taskId.value = t.id;
+                $('#subtaskParentLabel').textContent = `#${t.id} — ${t.title}`;
                 $('#subtaskDialog').showModal();
-            }
-
-            function openDetailsModal(taskId) {
-                state.selectedTaskId = Number(taskId);
-                const dialog = $('#detailsDialog');
-                if (!dialog.open) {
-                    dialog.showModal();
-                }
-                renderDetailsModal();
-            }
-
-            function openConfirmDeleteModal(taskId) {
-                const task = state.tasks.find((t) => t.id === Number(taskId));
-                if (!task) return;
-                state.pendingDeleteId = task.id;
-                $('#confirmText').textContent = `Deseja realmente excluir a tarefa #${task.id} ("${task.title}")? Esta ação não pode ser desfeita.`;
-                $('#confirmDialog').showModal();
-            }
-
-            async function handleExecuteNext() {
-                if (state.busy) return;
-                state.busy = true;
-                renderNextTask();
-                try {
-                    const executed = await api.executeNext();
-                    await refreshAll({ silent: true });
-                    if (executed) {
-                        showFeedback(`Tarefa #${executed.id} ("${executed.title}") executada e marcada como concluída.`, 'success');
-                    } else {
-                        showFeedback('Nenhuma tarefa disponível na fila para execução.', 'info');
-                    }
-                } catch (error) {
-                    showFeedback(`Erro ao executar próxima tarefa: ${error.message}`, 'error');
-                } finally {
-                    state.busy = false;
-                    renderAll();
-                }
-            }
-
-            async function handleEnqueue(taskId) {
-                if (state.busy) return;
-                state.busy = true;
-                renderAll();
-                try {
-                    await api.enqueueTask(taskId);
-                    await refreshAll({ silent: true });
-                    showFeedback(`Tarefa #${taskId} adicionada à fila de execução.`, 'success');
-                } catch (error) {
-                    showFeedback(`Não foi possível enfileirar a tarefa: ${error.message}`, 'error');
-                } finally {
-                    state.busy = false;
-                    renderAll();
-                }
-            }
-
-            async function handleCompleteSubtask(taskId, subtaskId) {
-                if (state.busy) return;
-                state.busy = true;
-                renderDetailsModal();
-                try {
-                    await api.completeSubtask(taskId, subtaskId);
-                    await refreshAll({ silent: true });
-                    showFeedback('Subtarefa marcada como concluída.', 'success');
-                } catch (error) {
-                    showFeedback(`Não foi possível concluir a subtarefa: ${error.message}`, 'error');
-                } finally {
-                    state.busy = false;
-                    renderAll();
-                }
-            }
-
-            async function handleDeleteSubtask(taskId, subtaskId) {
-                if (state.busy) return;
-                state.busy = true;
-                renderDetailsModal();
-                try {
-                    await api.deleteSubtask(taskId, subtaskId);
-                    await refreshAll({ silent: true });
-                    showFeedback('Subtarefa removida com sucesso.', 'success');
-                } catch (error) {
-                    showFeedback(`Não foi possível remover a subtarefa: ${error.message}`, 'error');
-                } finally {
-                    state.busy = false;
-                    renderAll();
-                }
-            }
-
-            async function handleStatusChange(taskId, status) {
-                if (state.busy) return;
-                state.busy = true;
-                renderAll();
-                try {
-                    await api.updateTaskStatus(taskId, status);
-                    await refreshAll({ silent: true });
-                    showFeedback(`Status da tarefa #${taskId} atualizado para ${STATUS_LABELS[status] || status}.`, 'success');
-                } catch (error) {
-                    showFeedback(`Não foi possível alterar o status: ${error.message}`, 'error');
-                } finally {
-                    state.busy = false;
-                    renderAll();
-                }
-            }
-
-            // Eventos principais
-            $('#refreshBtn').addEventListener('click', () => refreshAll());
-            $('#newTaskBtn').addEventListener('click', openTaskModal);
-            $('#feedbackClose').addEventListener('click', () => showFeedback(''));
-
-            $('#searchInput').addEventListener('input', (e) => {
-                state.filters.search = e.target.value;
-                renderTasksList();
-            });
-
-            $('#priorityFilter').addEventListener('change', (e) => {
-                state.filters.priority = e.target.value;
-                renderTasksList();
-            });
-
-            $('#statusTabs').addEventListener('click', (e) => {
-                const tab = e.target.closest('.status-tab');
-                if (!tab) return;
-                state.filters.status = tab.dataset.status;
-                renderTasksList();
-            });
-
-            // Delegação de eventos para Próxima tarefa, Lista de tarefas, Heap SVG e Detalhes
-            document.addEventListener('click', async (e) => {
-                if (e.target.closest('#executeNextBtn')) {
-                    await handleExecuteNext();
-                    return;
-                }
-
-                if (e.target.closest('#closeDetailsBtn')) {
-                    $('#detailsDialog').close();
-                    state.selectedTaskId = null;
-                    return;
-                }
-
-                const closeBtn = e.target.closest('.dialog-close');
-                if (closeBtn) {
-                    closeBtn.closest('dialog')?.close();
-                    return;
-                }
-
-                const heapNode = e.target.closest('[data-heap-id]');
-                if (heapNode) {
-                    openDetailsModal(heapNode.dataset.heapId);
-                    return;
-                }
-
-                const actionEl = e.target.closest('[data-action]');
-                if (!actionEl) return;
-
-                const { action, id, taskId, subtaskId } = actionEl.dataset;
-                if (action === 'open-new-task') {
-                    openTaskModal();
-                } else if (action === 'clear-filters') {
-                    state.filters = { search: '', status: 'ALL', priority: 'ALL' };
-                    $('#searchInput').value = '';
-                    $('#priorityFilter').value = 'ALL';
-                    renderTasksList();
-                } else if (action === 'details') {
-                    openDetailsModal(id);
-                } else if (action === 'edit') {
-                    openEditTaskModal(id);
-                } else if (action === 'add-subtask') {
-                    openSubtaskModal(id);
-                } else if (action === 'enqueue') {
-                    await handleEnqueue(Number(id));
-                } else if (action === 'delete') {
-                    openConfirmDeleteModal(id);
-                } else if (action === 'complete-subtask') {
-                    await handleCompleteSubtask(Number(taskId), Number(subtaskId));
-                } else if (action === 'delete-subtask') {
-                    await handleDeleteSubtask(Number(taskId), Number(subtaskId));
-                }
-            });
-
-            document.addEventListener('change', async (e) => {
-                const statusSelect = e.target.closest('select[data-action="change-status"]');
-                if (!statusSelect) return;
-                await handleStatusChange(Number(statusSelect.dataset.id), statusSelect.value);
-            });
-
-            // Fechar modais ao clicar no backdrop
-            document.querySelectorAll('dialog').forEach((dialog) => {
-                dialog.addEventListener('click', (e) => {
-                    if (e.target === dialog) {
-                        dialog.close();
-                        if (dialog.id === 'detailsDialog') {
-                            state.selectedTaskId = null;
-                        }
-                    }
+            } else if (action === 'enqueue') {
+                closeMenus();
+                await runBusy(async () => {
+                    await api.enqueue(Number(id));
+                    await refreshAll(true);
+                    notify(`Tarefa #${id} enfileirada.`, 'success');
                 });
+            } else if (action === 'delete') {
+                closeMenus();
+                const t = state.tasks.find((x) => x.id === Number(id));
+                if (!t) return;
+                state.pendingDeleteId = t.id;
+                $('#confirmText').textContent = `Excluir a tarefa #${t.id} ("${t.title}")?`;
+                $('#confirmDialog').showModal();
+            } else if (action === 'complete-subtask') {
+                await runBusy(async () => {
+                    await api.completeSubtask(Number(taskId), Number(subtaskId));
+                    await refreshAll(true);
+                    notify('Subtarefa concluída.', 'success');
+                });
+            } else if (action === 'delete-subtask') {
+                await runBusy(async () => {
+                    await api.deleteSubtask(Number(taskId), Number(subtaskId));
+                    await refreshAll(true);
+                    notify('Subtarefa removida.', 'success');
+                });
+            }
+        });
+
+        document.addEventListener('change', async (e) => {
+            const sel = e.target.closest('select[data-action="change-status"]');
+            if (!sel) return;
+            await runBusy(async () => {
+                await api.updateStatus(Number(sel.dataset.id), sel.value);
+                await refreshAll(true);
+                notify('Status atualizado.', 'success');
             });
+        });
 
-            // Formulário de criação/edição de tarefa
-            $('#taskForm').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const form = e.currentTarget;
-                const submitBtn = $('#taskSubmitBtn');
-                const formData = new FormData(form);
-                const editingId = formData.get('taskId') ? Number(formData.get('taskId')) : null;
-                const title = String(formData.get('title') || '').trim();
-                const description = String(formData.get('description') || '').trim();
-                const priority = formData.get('priority');
-                const status = formData.get('status');
-                const autoEnqueue = formData.get('autoEnqueue') === 'on';
+        document.querySelectorAll('dialog').forEach((d) => {
+            d.addEventListener('click', (e) => {
+                if (e.target === d) { d.close(); if (d.id === 'detailsDialog') state.selectedTaskId = null; }
+            });
+        });
 
-                if (!title) return;
+        $('#taskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
+            const id = fd.get('taskId') ? Number(fd.get('taskId')) : null;
+            const payload = {
+                title: String(fd.get('title') || '').trim(),
+                description: String(fd.get('description') || '').trim(),
+                priority: fd.get('priority'),
+                status: id ? fd.get('status') : 'PENDING'
+            };
+            if (!payload.title) return;
 
-                submitBtn.disabled = true;
-                submitBtn.textContent = editingId ? 'Salvando...' : 'Criando...';
-
-                try {
-                    if (editingId) {
-                        await api.updateTask(editingId, {
-                            title,
-                            description,
-                            priority,
-                            status
-                        });
-                        form.reset();
-                        $('#taskDialog').close();
-                        await refreshAll({ silent: true });
-                        showFeedback(`Tarefa #${editingId} atualizada com sucesso.`, 'success');
-                    } else {
-                        const created = await api.createTask({
-                            title,
-                            description,
-                            priority,
-                            status: 'PENDING'
-                        });
-
-                        if (autoEnqueue && created?.id) {
-                            await api.enqueueTask(created.id);
-                        }
-
-                        form.reset();
-                        $('#taskDialog').close();
-                        await refreshAll({ silent: true });
-                        showFeedback(
-                            autoEnqueue
-                                ? `Tarefa #${created.id} criada e adicionada à fila de execução.`
-                                : `Tarefa #${created.id} criada com sucesso.`,
-                            'success'
-                        );
-                    }
-                } catch (error) {
-                    showFeedback(`Não foi possível salvar a tarefa: ${error.message}`, 'error');
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = editingId ? 'Salvar alterações' : 'Criar tarefa';
+            try {
+                if (id) {
+                    await api.updateTask(id, payload);
+                } else {
+                    const created = await api.createTask(payload);
+                    if (fd.get('autoEnqueue') === 'on' && created?.id) await api.enqueue(created.id);
                 }
-            });
+                $('#taskDialog').close();
+                await refreshAll(true);
+                notify(id ? 'Tarefa atualizada.' : 'Tarefa criada.', 'success');
+            } catch (err) {
+                notify(`Erro ao salvar: ${err.message}`, 'error');
+            }
+        });
 
-            // Formulário de criação de subtarefa
-            $('#subtaskForm').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const form = e.currentTarget;
-                const submitBtn = $('#subtaskSubmitBtn');
-                const formData = new FormData(form);
-                const taskId = Number(formData.get('taskId'));
-                const title = String(formData.get('title') || '').trim();
-                const description = String(formData.get('description') || '').trim();
-                const task = state.tasks.find((t) => t.id === taskId);
+        $('#subtaskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
+            const taskId = Number(fd.get('taskId'));
+            const title = String(fd.get('title') || '').trim();
+            if (!taskId || !title) return;
+            try {
+                await api.createSubtask(taskId, { title, description: String(fd.get('description') || '').trim() });
+                $('#subtaskDialog').close();
+                await refreshAll(true);
+                notify('Subtarefa adicionada.', 'success');
+            } catch (err) {
+                notify(`Erro ao adicionar: ${err.message}`, 'error');
+            }
+        });
 
-                if (!task || !title) return;
+        $('#confirmDeleteBtn').addEventListener('click', async () => {
+            const id = state.pendingDeleteId;
+            if (!id) return;
+            try {
+                await api.deleteTask(id);
+                $('#confirmDialog').close();
+                if (state.selectedTaskId === id) { $('#detailsDialog').close(); state.selectedTaskId = null; }
+                state.pendingDeleteId = null;
+                await refreshAll(true);
+                notify('Tarefa excluída.', 'success');
+            } catch (err) {
+                notify(`Erro ao excluir: ${err.message}`, 'error');
+            }
+        });
 
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Adicionando...';
-
-                try {
-                    await api.createSubtask(taskId, {
-                        title,
-                        description
-                    });
-                    form.reset();
-                    $('#subtaskDialog').close();
-                    await refreshAll({ silent: true });
-                    showFeedback(`Subtarefa adicionada à tarefa #${taskId}.`, 'success');
-                } catch (error) {
-                    showFeedback(`Não foi possível adicionar a subtarefa: ${error.message}`, 'error');
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'Adicionar etapa';
-                }
-            });
-
-            // Confirmação de exclusão
-            $('#confirmDeleteBtn').addEventListener('click', async () => {
-                const taskId = state.pendingDeleteId;
-                if (!taskId) return;
-
-                const btn = $('#confirmDeleteBtn');
-                btn.disabled = true;
-                btn.textContent = 'Excluindo...';
-
-                try {
-                    await api.deleteTask(taskId);
-                    $('#confirmDialog').close();
-                    if (state.selectedTaskId === taskId) {
-                        $('#detailsDialog').close();
-                        state.selectedTaskId = null;
-                    }
-                    state.pendingDeleteId = null;
-                    await refreshAll({ silent: true });
-                    showFeedback(`Tarefa #${taskId} excluída com sucesso.`, 'success');
-                } catch (error) {
-                    showFeedback(`Não foi possível excluir a tarefa: ${error.message}`, 'error');
-                } finally {
-                    btn.disabled = false;
-                    btn.textContent = 'Excluir';
-                }
-            });
-
-            // Inicialização
-            refreshAll();
-        })();
-    </script>
+        refreshAll();
+    })();
+</script>
 </body>
 
 </html>

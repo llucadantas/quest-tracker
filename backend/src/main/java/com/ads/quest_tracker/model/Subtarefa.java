@@ -1,7 +1,5 @@
 package com.ads.quest_tracker.model;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Objects;
 
 public class Subtarefa {
@@ -14,11 +12,10 @@ public class Subtarefa {
         this(id, titulo, "");
     }
 
-    @JsonCreator
     public Subtarefa(
-            @JsonProperty("id") Long id,
-            @JsonProperty("title") String titulo,
-            @JsonProperty("description") String descricao
+            Long id,
+            String titulo,
+            String descricao
     ) {
         this.id = validarId(id);
         this.titulo = validarTitulo(titulo);
@@ -46,7 +43,6 @@ public class Subtarefa {
         return id;
     }
 
-    @JsonProperty("title")
     public String obterTitulo() {
         return titulo;
     }
@@ -55,7 +51,6 @@ public class Subtarefa {
         this.titulo = validarTitulo(titulo);
     }
 
-    @JsonProperty("description")
     public String obterDescricao() {
         return descricao;
     }
@@ -64,7 +59,6 @@ public class Subtarefa {
         this.descricao = descricao != null ? descricao : "";
     }
 
-    @JsonProperty("completed")
     public boolean estaConcluida() {
         return concluida;
     }

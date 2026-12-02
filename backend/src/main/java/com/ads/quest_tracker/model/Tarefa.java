@@ -1,9 +1,6 @@
 package com.ads.quest_tracker.model;
 
 import com.ads.quest_tracker.structures.linkedlist.ListaEncadeada;
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,13 +23,12 @@ public class Tarefa {
         this(id, titulo, descricao, prioridade, StatusTarefa.PENDING);
     }
 
-    @JsonCreator
     public Tarefa(
-            @JsonProperty("id") Long id,
-            @JsonProperty("title") String titulo,
-            @JsonProperty("description") String descricao,
-            @JsonProperty("priority") Prioridade prioridade,
-            @JsonProperty("status") StatusTarefa status
+            Long id,
+            String titulo,
+            String descricao,
+            Prioridade prioridade,
+            StatusTarefa status
     ) {
         this.id = validarId(id);
         this.titulo = validarTitulo(titulo);
@@ -62,7 +58,6 @@ public class Tarefa {
         return id;
     }
 
-    @JsonProperty("title")
     public String obterTitulo() {
         return titulo;
     }
@@ -71,7 +66,6 @@ public class Tarefa {
         this.titulo = validarTitulo(titulo);
     }
 
-    @JsonProperty("description")
     public String obterDescricao() {
         return descricao;
     }
@@ -80,7 +74,6 @@ public class Tarefa {
         this.descricao = descricao != null ? descricao : "";
     }
 
-    @JsonProperty("priority")
     public Prioridade obterPrioridade() {
         return prioridade;
     }
@@ -89,7 +82,6 @@ public class Tarefa {
         this.prioridade = Objects.requireNonNull(prioridade, "A prioridade da tarefa não pode ser nula.");
     }
 
-    @JsonProperty("status")
     public StatusTarefa obterStatus() {
         return status;
     }
@@ -98,12 +90,10 @@ public class Tarefa {
         this.status = Objects.requireNonNull(status, "O status da tarefa não pode ser nulo.");
     }
 
-    @JsonIgnore
     public ListaEncadeada<Subtarefa> obterSubtarefas() {
         return subtarefas;
     }
 
-    @JsonProperty("subtasks")
     public List<Subtarefa> obterResumoSubtarefas() {
         List<Subtarefa> resumo = new ArrayList<>(subtarefas.tamanho());
         for (Subtarefa subtarefa : subtarefas) {
@@ -112,7 +102,6 @@ public class Tarefa {
         return Collections.unmodifiableList(resumo);
     }
 
-    @JsonIgnore
     public boolean estaPendente() {
         return this.status == StatusTarefa.PENDING;
     }

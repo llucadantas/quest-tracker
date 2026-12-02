@@ -3,6 +3,7 @@ package com.ads.quest_tracker.controller;
 import com.ads.quest_tracker.model.Prioridade;
 import com.ads.quest_tracker.model.StatusTarefa;
 import com.ads.quest_tracker.model.Tarefa;
+import com.ads.quest_tracker.dto.TarefaResponse;
 import com.ads.quest_tracker.service.TarefaService;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.http.HttpStatus;
@@ -33,7 +34,7 @@ public class TarefaController {
 
     // Cadastrar tarefa
     @PostMapping
-    public ResponseEntity<Tarefa> cadastrarTarefa(@RequestBody RequisicaoTarefa requisicao) {
+    public ResponseEntity<TarefaResponse> cadastrarTarefa(@RequestBody RequisicaoTarefa requisicao) {
         Tarefa criada = tarefaService.cadastrarTarefa(
                 requisicao.id(),
                 requisicao.titulo(),
@@ -44,32 +45,33 @@ public class TarefaController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(criada);
+                .body(TarefaResponse.de(criada));
     }
 
     // Listar todas as tarefas
     @GetMapping
-    public ResponseEntity<List<Tarefa>> listarTodasTarefas() {
-        return ResponseEntity.ok(tarefaService.listarTodasTarefas());
+    public ResponseEntity<List<TarefaResponse>> listarTodasTarefas() {
+        return ResponseEntity.ok(tarefaService.listarTodasTarefas().stream().map(TarefaResponse::de).toList());
     }
 
     // Buscar tarefa por ID
     @GetMapping("/{id}")
-    public ResponseEntity<Tarefa> buscarTarefaPorId(@PathVariable Long id) {
+    public ResponseEntity<TarefaResponse> buscarTarefaPorId(@PathVariable Long id) {
         return tarefaService.buscarTarefaPorId(id)
+                .map(TarefaResponse::de)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     // Listar tarefas pendentes
     @GetMapping("/pending")
-    public ResponseEntity<List<Tarefa>> listarTarefasPendentes() {
-        return ResponseEntity.ok(tarefaService.listarTarefasPendentes());
+    public ResponseEntity<List<TarefaResponse>> listarTarefasPendentes() {
+        return ResponseEntity.ok(tarefaService.listarTarefasPendentes().stream().map(TarefaResponse::de).toList());
     }
 
     // Atualizar tarefa
     @PutMapping("/{id}")
-    public ResponseEntity<Tarefa> atualizarTarefa(
+    public ResponseEntity<TarefaResponse> atualizarTarefa(
             @PathVariable Long id,
             @RequestBody RequisicaoTarefa requisicao
     ) {
@@ -80,17 +82,17 @@ public class TarefaController {
                 requisicao.prioridade(),
                 requisicao.status()
         );
-        return ResponseEntity.ok(atualizada);
+        return ResponseEntity.ok(TarefaResponse.de(atualizada));
     }
 
     // Alterar status da tarefa
     @PatchMapping("/{id}/status")
-    public ResponseEntity<Tarefa> atualizarStatusTarefa(
+    public ResponseEntity<TarefaResponse> atualizarStatusTarefa(
             @PathVariable Long id,
             @RequestBody RequisicaoStatusTarefa requisicao
     ) {
         Tarefa atualizada = tarefaService.atualizarStatusTarefa(id, requisicao.status());
-        return ResponseEntity.ok(atualizada);
+        return ResponseEntity.ok(TarefaResponse.de(atualizada));
     }
 
     // Remover tarefa
