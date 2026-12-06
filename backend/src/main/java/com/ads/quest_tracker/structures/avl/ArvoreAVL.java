@@ -14,6 +14,23 @@ public class ArvoreAVL<T> {
     private int tamanho;
     private final Comparator<? super T> comparador;
 
+    public record NoEstruturaAVL<T>(
+            T valor,
+            int altura,
+            int fatorBalanceamento,
+            NoEstruturaAVL<T> esquerda,
+            NoEstruturaAVL<T> direita
+    ) {}
+
+    public record ResultadoBuscaAVL<T>(
+            T encontrado,
+            List<T> caminhoVisitado
+    ) {
+        public boolean foiEncontrado() {
+            return encontrado != null;
+        }
+    }
+
     @SuppressWarnings("unchecked")
     public ArvoreAVL() {
         this((a, b) -> {
@@ -77,6 +94,51 @@ public class ArvoreAVL<T> {
             }
         }
         return null;
+    }
+
+    public ResultadoBuscaAVL<T> buscarComRastreamento(T elemento) {
+        Objects.requireNonNull(elemento, "O elemento de busca não pode ser nulo.");
+        return buscarComRastreamento(valor -> comparador.compare(elemento, valor));
+    }
+
+    public ResultadoBuscaAVL<T> buscarComRastreamento(ToIntFunction<? super T> comparadorChave) {
+        Objects.requireNonNull(comparadorChave, "O comparador de chave não pode ser nulo.");
+        List<T> caminho = new ArrayList<>();
+        NoAVL<T> atual = raiz;
+        T encontrado = null;
+
+        while (atual != null) {
+            T valorAtual = atual.obterValor();
+            caminho.add(valorAtual);
+            int comparacao = comparadorChave.applyAsInt(valorAtual);
+            if (comparacao < 0) {
+                atual = atual.obterEsquerdo();
+            } else if (comparacao > 0) {
+                atual = atual.obterDireito();
+            } else {
+                encontrado = valorAtual;
+                break;
+            }
+        }
+
+        return new ResultadoBuscaAVL<>(encontrado, Collections.unmodifiableList(caminho));
+    }
+
+    public NoEstruturaAVL<T> exportarEstrutura() {
+        return exportarNoRecursivo(raiz);
+    }
+
+    private NoEstruturaAVL<T> exportarNoRecursivo(NoAVL<T> no) {
+        if (no == null) {
+            return null;
+        }
+        return new NoEstruturaAVL<>(
+                no.obterValor(),
+                no.obterAltura(),
+                obterFatorBalanceamento(no),
+                exportarNoRecursivo(no.obterEsquerdo()),
+                exportarNoRecursivo(no.obterDireito())
+        );
     }
 
     public boolean contem(T elemento) {

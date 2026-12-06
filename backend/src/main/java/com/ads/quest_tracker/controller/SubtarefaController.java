@@ -77,6 +77,25 @@ public class SubtarefaController {
         );
     }
 
+    // Atualizar subtarefa
+    @PutMapping("/{subtaskId}")
+    public ResponseEntity<SubtarefaResponse> atualizarSubtarefa(
+            @PathVariable("taskId") Long tarefaId,
+            @PathVariable("subtaskId") Long subtarefaId,
+            @RequestBody RequisicaoSubtarefa requisicao
+    ) {
+        Tarefa tarefa = tarefaService.obterTarefaPorId(tarefaId);
+
+        Subtarefa atualizada = subtarefaService.atualizarSubtarefa(
+                tarefa,
+                subtarefaId,
+                requisicao.titulo(),
+                requisicao.descricao()
+        );
+
+        return ResponseEntity.ok(SubtarefaResponse.de(atualizada));
+    }
+
     // Marcar subtarefa como concluída
     @PatchMapping("/{subtaskId}/complete")
     public ResponseEntity<SubtarefaResponse> marcarComoConcluida(
@@ -91,6 +110,38 @@ public class SubtarefaController {
         );
 
         return ResponseEntity.ok(SubtarefaResponse.de(concluida));
+    }
+
+    // Alternar status de conclusão da subtarefa
+    @PatchMapping("/{subtaskId}/toggle")
+    public ResponseEntity<SubtarefaResponse> alternarConclusaoSubtarefa(
+            @PathVariable("taskId") Long tarefaId,
+            @PathVariable("subtaskId") Long subtarefaId
+    ) {
+        Tarefa tarefa = tarefaService.obterTarefaPorId(tarefaId);
+
+        Subtarefa atualizada = subtarefaService.alternarConclusaoSubtarefa(
+                tarefa,
+                subtarefaId
+        );
+
+        return ResponseEntity.ok(SubtarefaResponse.de(atualizada));
+    }
+
+    // Reabrir subtarefa concluída
+    @PatchMapping("/{subtaskId}/reopen")
+    public ResponseEntity<SubtarefaResponse> reabrirSubtarefa(
+            @PathVariable("taskId") Long tarefaId,
+            @PathVariable("subtaskId") Long subtarefaId
+    ) {
+        Tarefa tarefa = tarefaService.obterTarefaPorId(tarefaId);
+
+        Subtarefa reaberta = subtarefaService.reabrirSubtarefa(
+                tarefa,
+                subtarefaId
+        );
+
+        return ResponseEntity.ok(SubtarefaResponse.de(reaberta));
     }
 
     // Remover subtarefa

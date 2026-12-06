@@ -575,4 +575,109 @@ class AVLTreeTest {
             assertAVLInvariants(tree);
         }
     }
+
+    @Nested
+    @DisplayName("Inspeção Estrutural e Rastreamento de Busca (Modo Raio-X)")
+    class StructuralInspectionTests {
+        @Test
+        @DisplayName("Deve retornar estrutura nula e caminho vazio em árvore vazia")
+        void shouldInspectAndTraceEmptyTree() {
+            assertNull(tree.exportarEstrutura());
+
+            ArvoreAVL.ResultadoBuscaAVL<Integer> result = tree.buscarComRastreamento(10);
+            assertFalse(result.foiEncontrado());
+            assertNull(result.encontrado());
+            assertTrue(result.caminhoVisitado().isEmpty());
+        }
+
+        @Test
+        @DisplayName("Deve exportar estrutura exata após rotações LL, RR, LR e RL")
+        void shouldExportAccurateStructureAfterRotations() {
+            // Rotação simples à direita (LL): 30, 20, 10 -> raiz 20 (h=2, fb=0)
+            ArvoreAVL<Integer> llTree = new ArvoreAVL<>();
+            llTree.inserir(30);
+            llTree.inserir(20);
+            llTree.inserir(10);
+
+            ArvoreAVL.NoEstruturaAVL<Integer> llRoot = llTree.exportarEstrutura();
+            assertNotNull(llRoot);
+            assertEquals(20, llRoot.valor());
+            assertEquals(2, llRoot.altura());
+            assertEquals(0, llRoot.fatorBalanceamento());
+            assertEquals(10, llRoot.esquerda().valor());
+            assertEquals(30, llRoot.direita().valor());
+
+            // Rotação simples à esquerda (RR): 10, 20, 30 -> raiz 20
+            ArvoreAVL<Integer> rrTree = new ArvoreAVL<>();
+            rrTree.inserir(10);
+            rrTree.inserir(20);
+            rrTree.inserir(30);
+
+            ArvoreAVL.NoEstruturaAVL<Integer> rrRoot = rrTree.exportarEstrutura();
+            assertNotNull(rrRoot);
+            assertEquals(20, rrRoot.valor());
+            assertEquals(10, rrRoot.esquerda().valor());
+            assertEquals(30, rrRoot.direita().valor());
+
+            // Rotação dupla esquerda-direita (LR): 30, 10, 20 -> raiz 20
+            ArvoreAVL<Integer> lrTree = new ArvoreAVL<>();
+            lrTree.inserir(30);
+            lrTree.inserir(10);
+            lrTree.inserir(20);
+
+            ArvoreAVL.NoEstruturaAVL<Integer> lrRoot = lrTree.exportarEstrutura();
+            assertNotNull(lrRoot);
+            assertEquals(20, lrRoot.valor());
+            assertEquals(10, lrRoot.esquerda().valor());
+            assertEquals(30, lrRoot.direita().valor());
+
+            // Rotação dupla direita-esquerda (RL): 10, 30, 20 e nó extra para fb != 0
+            ArvoreAVL<Integer> rlTree = new ArvoreAVL<>();
+            rlTree.inserir(10);
+            rlTree.inserir(30);
+            rlTree.inserir(20);
+            rlTree.inserir(25);
+
+            ArvoreAVL.NoEstruturaAVL<Integer> rlRoot = rlTree.exportarEstrutura();
+            assertNotNull(rlRoot);
+            assertEquals(20, rlRoot.valor());
+            assertEquals(3, rlRoot.altura());
+            assertEquals(-1, rlRoot.fatorBalanceamento());
+            assertEquals(10, rlRoot.esquerda().valor());
+            assertEquals(30, rlRoot.direita().valor());
+            assertEquals(1, rlRoot.direita().fatorBalanceamento());
+            assertEquals(25, rlRoot.direita().esquerda().valor());
+        }
+
+        @Test
+        @DisplayName("Deve rastrear exatamente o caminho de nós visitados na busca O(log n)")
+        void shouldTraceSearchPathAccurately() {
+            tree.inserir(50);
+            tree.inserir(20);
+            tree.inserir(70);
+            tree.inserir(10);
+            tree.inserir(30);
+            tree.inserir(60);
+            tree.inserir(80);
+
+            ArvoreAVL.ResultadoBuscaAVL<Integer> rootTrace = tree.buscarComRastreamento(50);
+            assertTrue(rootTrace.foiEncontrado());
+            assertEquals(50, rootTrace.encontrado());
+            assertEquals(java.util.List.of(50), rootTrace.caminhoVisitado());
+
+            ArvoreAVL.ResultadoBuscaAVL<Integer> internalTrace = tree.buscarComRastreamento(20);
+            assertTrue(internalTrace.foiEncontrado());
+            assertEquals(java.util.List.of(50, 20), internalTrace.caminhoVisitado());
+
+            ArvoreAVL.ResultadoBuscaAVL<Integer> leafTrace = tree.buscarComRastreamento(60);
+            assertTrue(leafTrace.foiEncontrado());
+            assertEquals(60, leafTrace.encontrado());
+            assertEquals(java.util.List.of(50, 70, 60), leafTrace.caminhoVisitado());
+
+            ArvoreAVL.ResultadoBuscaAVL<Integer> absentTrace = tree.buscarComRastreamento(65);
+            assertFalse(absentTrace.foiEncontrado());
+            assertNull(absentTrace.encontrado());
+            assertEquals(java.util.List.of(50, 70, 60), absentTrace.caminhoVisitado());
+        }
+    }
 }

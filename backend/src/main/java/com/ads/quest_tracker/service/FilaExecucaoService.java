@@ -75,7 +75,14 @@ public class FilaExecucaoService {
     }
 
     public synchronized Tarefa executarProximaTarefa() {
-        Tarefa proximaTarefa = filaExecucao.remover();
+        Tarefa proximaTarefa = filaExecucao.espiar();
+        if (proximaTarefa.possuiSubtarefasPendentes()) {
+            throw new IllegalStateException(
+                    "Não é possível concluir a tarefa " + proximaTarefa.obterId()
+                            + " enquanto houver subtarefas pendentes."
+            );
+        }
+        filaExecucao.remover();
         proximaTarefa.definirStatus(StatusTarefa.COMPLETED);
         notificarAlteracao();
         return proximaTarefa;
@@ -83,6 +90,10 @@ public class FilaExecucaoService {
 
     public synchronized List<Tarefa> listarTarefasNaFila() {
         return filaExecucao.listar();
+    }
+
+    public synchronized List<FilaDePrioridade.NoHeap<Tarefa>> obterSnapshotHeap() {
+        return filaExecucao.exportarHeap();
     }
 
     public synchronized boolean existemTarefasPendentes() {

@@ -227,4 +227,37 @@ class PriorityQueueTest {
             assertEquals(5, queue.remover());
         }
     }
+
+    @Nested
+    @DisplayName("Inspeção Estrutural do Heap (Modo Raio-X)")
+    class HeapSnapshotTests {
+        @Test
+        @DisplayName("Deve retornar lista vazia ao exportar heap sem elementos")
+        void shouldReturnEmptySnapshotWhenHeapIsEmpty() {
+            assertTrue(queue.exportarHeap().isEmpty());
+        }
+
+        @Test
+        @DisplayName("Deve exportar exatamente o array do heap com índice e sequência FIFO sem mutar a fila")
+        void shouldExportHeapArrayOrderWithFifoSequenceWithoutMutation() {
+            queue.inserir(10); // seq 0
+            queue.inserir(30); // seq 1
+            queue.inserir(20); // seq 2
+            queue.inserir(30); // seq 3 (empate com 30 de seq 1)
+
+            // Sequência de inserção no max-heap:
+            // [10(0)] -> [30(1), 10(0)] -> [30(1), 10(0), 20(2)] -> [30(1), 30(3), 20(2), 10(0)]
+            List<FilaDePrioridade.NoHeap<Integer>> snapshot = queue.exportarHeap();
+
+            assertEquals(4, snapshot.size());
+            assertEquals(new FilaDePrioridade.NoHeap<>(0, 30, 1L), snapshot.get(0));
+            assertEquals(new FilaDePrioridade.NoHeap<>(1, 30, 3L), snapshot.get(1));
+            assertEquals(new FilaDePrioridade.NoHeap<>(2, 20, 2L), snapshot.get(2));
+            assertEquals(new FilaDePrioridade.NoHeap<>(3, 10, 0L), snapshot.get(3));
+
+            assertEquals(4, queue.tamanho());
+            assertTrue(queue.ehMaxHeapValido());
+            assertThrows(UnsupportedOperationException.class, () -> snapshot.clear());
+        }
+    }
 }
