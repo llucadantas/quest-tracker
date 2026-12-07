@@ -1,7 +1,8 @@
 package com.ads.quest_tracker.controller;
 
-import com.ads.quest_tracker.model.Tarefa;
+import com.ads.quest_tracker.dto.NoHeapResponse;
 import com.ads.quest_tracker.dto.TarefaResponse;
+import com.ads.quest_tracker.model.Tarefa;
 import com.ads.quest_tracker.service.FilaExecucaoService;
 import com.ads.quest_tracker.service.TarefaService;
 import org.springframework.http.HttpStatus;
@@ -64,6 +65,14 @@ public class FilaExecucaoController {
     public ResponseEntity<List<TarefaResponse>> listarTarefasNaFila() {
         return ResponseEntity.ok(
                 filaExecucaoService.listarTarefasNaFila().stream().map(TarefaResponse::de).toList()
+        );
+    }
+
+    // Exportar estrutura interna do heap (Modo Raio-X)
+    @GetMapping("/heap")
+    public ResponseEntity<List<NoHeapResponse>> obterSnapshotHeap() {
+        return ResponseEntity.ok(
+                filaExecucaoService.obterSnapshotHeap().stream().map(NoHeapResponse::de).toList()
         );
     }
 

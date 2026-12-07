@@ -209,6 +209,7 @@
             <button type="button" class="dialog-close rounded-sm border border-[#2b3c31] px-3 py-1.5 text-xs">Cancelar</button>
             <button id="taskSubmitBtn" type="submit" class="rounded-sm bg-[#bef264] text-[#080b09] px-4 py-1.5 text-xs font-bold">Salvar</button>
         </div>
+        <p id="taskFormError" class="hidden rounded-sm border border-rose-600/70 bg-rose-950/70 px-3 py-2 text-xs text-rose-200"></p>
     </form>
 </dialog>
 
@@ -217,12 +218,13 @@
     <form id="subtaskForm" class="space-y-3.5">
         <div class="flex items-center justify-between border-b border-[#1b261f] pb-2.5">
             <div>
-                <h2 class="text-sm font-bold text-[#bef264]">Nova subtarefa</h2>
+                <h2 id="subtaskDialogTitle" class="text-sm font-bold text-[#bef264]">Nova subtarefa</h2>
                 <p id="subtaskParentLabel" class="text-[11px] text-slate-400"></p>
             </div>
             <button type="button" class="dialog-close text-slate-400 hover:text-white text-xs">✕</button>
         </div>
         <input name="taskId" type="hidden">
+        <input name="subtaskId" type="hidden">
 
         <label class="block text-xs text-slate-300">Título *
             <input name="title" required maxlength="140" class="block w-full mt-1 text-sm">
@@ -231,6 +233,8 @@
         <label class="block text-xs text-slate-300">Descrição
             <textarea name="description" rows="2" class="block w-full mt-1 text-sm"></textarea>
         </label>
+
+        <p id="subtaskFormError" class="hidden rounded-sm border border-rose-600/70 bg-rose-950/70 px-3 py-2 text-xs text-rose-200"></p>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-[#1b261f]">
             <button type="button" class="dialog-close rounded-sm border border-[#2b3c31] px-3 py-1.5 text-xs">Cancelar</button>
@@ -277,6 +281,7 @@
         const state = {
             tasks: [],
             queue: [],
+            heap: [],
             loading: true,
             busy: false,
             queueView: 'list',
@@ -305,9 +310,13 @@
             updateStatus: (id, status) => req(`/api/tasks/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
             deleteTask: (id) => req(`/api/tasks/${id}`, { method: 'DELETE' }),
             createSubtask: (id, p) => req(`/api/tasks/${id}/subtasks`, { method: 'POST', body: JSON.stringify(p) }),
+            updateSubtask: (id, sid, p) => req(`/api/tasks/${id}/subtasks/${sid}`, { method: 'PUT', body: JSON.stringify(p) }),
             completeSubtask: (id, sid) => req(`/api/tasks/${id}/subtasks/${sid}/complete`, { method: 'PATCH' }),
+            toggleSubtask: (id, sid) => req(`/api/tasks/${id}/subtasks/${sid}/toggle`, { method: 'PATCH' }),
+            reopenSubtask: (id, sid) => req(`/api/tasks/${id}/subtasks/${sid}/reopen`, { method: 'PATCH' }),
             deleteSubtask: (id, sid) => req(`/api/tasks/${id}/subtasks/${sid}`, { method: 'DELETE' }),
             listQueue: () => req('/api/execution-queue'),
+            getHeap: () => req('/api/execution-queue/heap'),
             enqueue: (id) => req(`/api/execution-queue/${id}`, { method: 'POST' }),
             executeNext: () => req('/api/execution-queue/execute', { method: 'POST' })
         };
@@ -335,7 +344,21 @@
         function subStats(task) {
             const subs = task.subtasks || [];
             const done = subs.filter((s) => s.completed).length;
-            return { total: subs.length, done, pct: subs.length ? Math.round((done / subs.length) * 100) : 0 };
+            return { total: subs.length, done, pending: subs.length - done, pct: subs.length ? Math.round((done / subs.length) * 100) : 0 };
+        }
+
+        const hasPendingSubtasks = (task) => (task?.subtasks || []).some((s) => !s.completed);
+
+        function showDialogError(selector, msg) {
+            const el = $(selector);
+            if (!el) return;
+            if (!msg) {
+                el.textContent = '';
+                el.classList.add('hidden');
+                return;
+            }
+            el.textContent = msg;
+            el.classList.remove('hidden');
         }
 
         function renderNextTask() {
@@ -349,19 +372,31 @@
                 el.innerHTML = `<p class="text-xs text-slate-400 py-2">Nenhuma tarefa na fila de execução.</p>`;
                 return;
             }
+            const fullNext = state.tasks.find((t) => t.id === next.id) || next;
+            const st = subStats(fullNext);
+            const blockedBySubtasks = st.pending > 0;
             el.innerHTML = `
                     <div class="rounded-sm border border-[#bef264]/35 bg-[#080b09] p-4 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="font-mono text-xs font-bold text-[#bef264]">#${esc(next.id)}</span>
-                            <div class="flex gap-1.5">${badge(next.priority, PRIORITY_CLS)} ${statusBadge(next.status)}</div>
+                            <span class="font-mono text-xs font-bold text-[#bef264]">#${esc(fullNext.id)}</span>
+                            <div class="flex gap-1.5">${badge(fullNext.priority, PRIORITY_CLS)} ${statusBadge(fullNext.status)}</div>
                         </div>
-                        <h3 class="text-base font-bold text-[#e6ede6] break-words">${esc(next.title)}</h3>
-                        ${next.description ? `<p class="text-xs text-slate-400 line-clamp-2">${esc(next.description)}</p>` : ''}
+                        <h3 class="text-base font-bold text-[#e6ede6] break-words">${esc(fullNext.title)}</h3>
+                        ${fullNext.description ? `<p class="text-xs text-slate-400 line-clamp-2">${esc(fullNext.description)}</p>` : ''}
+                        ${st.total > 0 ? `
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-[11px] font-mono">
+                                    <span class="${blockedBySubtasks ? 'text-amber-300' : 'text-[#bef264]'}">Subtarefas: ${st.done}/${st.total}</span>
+                                    ${blockedBySubtasks ? `<span class="text-amber-300">Pendentes: ${st.pending}</span>` : '<span class="text-[#bef264]">Pronta para concluir</span>'}
+                                </div>
+                                <div class="h-1 bg-[#131c16]"><div class="h-full bg-[#bef264]" style="width:${st.pct}%"></div></div>
+                            </div>
+                        ` : ''}
                         <div class="flex gap-2 pt-1">
-                            <button id="executeNextBtn" type="button" ${state.busy ? 'disabled' : ''} class="flex-1 rounded-sm bg-[#bef264] hover:bg-[#d9f99d] text-[#080b09] px-3 py-2 text-xs font-bold">
-                                ▶ Executar próxima
+                            <button id="executeNextBtn" type="button" ${state.busy || blockedBySubtasks ? 'disabled' : ''} title="${blockedBySubtasks ? 'Conclua todas as subtarefas antes de finalizar esta tarefa.' : ''}" class="flex-1 rounded-sm bg-[#bef264] hover:bg-[#d9f99d] text-[#080b09] px-3 py-2 text-xs font-bold">
+                                ${blockedBySubtasks ? '🔒 Conclua as subtarefas' : '▶ Executar próxima'}
                             </button>
-                            <button type="button" data-action="details" data-id="${esc(next.id)}" class="rounded-sm border border-[#2b3c31] hover:border-[#bef264] px-3 py-2 text-xs text-slate-300">
+                            <button type="button" data-action="details" data-id="${esc(fullNext.id)}" class="rounded-sm border border-[#2b3c31] hover:border-[#bef264] px-3 py-2 text-xs text-slate-300">
                                 Detalhes
                             </button>
                         </div>
@@ -414,10 +449,10 @@
                                 </div>
 
                                 <div class="flex items-center gap-1.5 shrink-0">
-                                    <select data-action="change-status" data-id="${esc(t.id)}" ${state.busy ? 'disabled' : ''} class="rounded-sm border border-[#2b3c31] bg-[#0e1410] px-2 py-1 text-xs text-slate-300">
+                                    <select data-action="change-status" data-id="${esc(t.id)}" ${state.busy ? 'disabled' : ''} title="${st.pending > 0 ? 'Finalize todas as subtarefas para concluir esta tarefa.' : ''}" class="rounded-sm border border-[#2b3c31] bg-[#0e1410] px-2 py-1 text-xs text-slate-300">
                                         <option value="PENDING" ${t.status === 'PENDING' ? 'selected' : ''}>Pendente</option>
                                         <option value="IN_PROGRESS" ${t.status === 'IN_PROGRESS' ? 'selected' : ''}>Em execução</option>
-                                        <option value="COMPLETED" ${t.status === 'COMPLETED' ? 'selected' : ''}>Concluída</option>
+                                        <option value="COMPLETED" ${t.status === 'COMPLETED' ? 'selected' : ''} ${st.pending > 0 && t.status !== 'COMPLETED' ? 'disabled' : ''}>${st.pending > 0 && t.status !== 'COMPLETED' ? 'Concluída (subtarefas pendentes)' : 'Concluída'}</option>
                                     </select>
 
                                     <button type="button" data-action="details" data-id="${esc(t.id)}" class="rounded-sm border border-[#2b3c31] hover:border-[#bef264] bg-[#0e1410] px-2.5 py-1 text-xs text-slate-200">
@@ -473,26 +508,26 @@
                     </div>
                 `).join('');
 
-            drawTree(state.queue);
+            drawTree(state.heap);
         }
 
-        function drawTree(items) {
+        function drawTree(heapNodes) {
             const svg = $('#heapTreeSvg');
-            if (!items.length) {
+            if (!heapNodes.length) {
                 svg.setAttribute('viewBox', '0 0 480 120');
                 svg.innerHTML = '<text x="240" y="64" text-anchor="middle" fill="#64748b" font-size="11">Heap vazio</text>';
                 return;
             }
-            const depth = Math.floor(Math.log2(items.length)) + 1;
+            const depth = Math.floor(Math.log2(heapNodes.length)) + 1;
             const width = Math.max(480, Math.pow(2, depth - 1) * 120);
             const height = depth * 80 + 24;
             svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
 
-            const pos = items.map((task, i) => {
+            const pos = heapNodes.map((node, i) => {
                 const lvl = Math.floor(Math.log2(i + 1));
                 const nodes = Math.pow(2, lvl);
                 const idx = i - (nodes - 1);
-                return { x: (width / nodes) * (idx + 0.5), y: 34 + lvl * 80, task, i };
+                return { x: (width / nodes) * (idx + 0.5), y: 34 + lvl * 80, task: node.task, seq: node.sequence, i };
             });
 
             let edges = '', nodes = '';
@@ -504,8 +539,8 @@
                 const title = p.task.title.length > 12 ? p.task.title.slice(0, 11) + '…' : p.task.title;
                 nodes += `
                         <g class="cursor-pointer" data-heap-id="${esc(p.task.id)}">
-                            <rect x="${p.x - 50}" y="${p.y - 19}" width="100" height="38" rx="2" fill="${root ? '#152119' : '#0e1410'}" stroke="${root ? '#bef264' : '#35493d'}" stroke-width="${root ? 1.8 : 1.2}" />
-                            <text x="${p.x}" y="${p.y - 3}" text-anchor="middle" fill="${root ? '#bef264' : '#cbd5e1'}" font-size="10" font-weight="bold">#${esc(p.task.id)} · ${esc(p.task.priority)}</text>
+                            <rect x="${p.x - 52}" y="${p.y - 20}" width="104" height="40" rx="2" fill="${root ? '#152119' : '#0e1410'}" stroke="${root ? '#bef264' : '#35493d'}" stroke-width="${root ? 1.8 : 1.2}" />
+                            <text x="${p.x}" y="${p.y - 4}" text-anchor="middle" fill="${root ? '#bef264' : '#cbd5e1'}" font-size="9.5" font-weight="bold">#${esc(p.task.id)} · ${esc(p.task.priority)} · s${esc(p.seq)}</text>
                             <text x="${p.x}" y="${p.y + 11}" text-anchor="middle" fill="#94a3b8" font-size="9.5">${esc(title)}</text>
                         </g>`;
             });
@@ -519,6 +554,7 @@
             if (!t) return dlg.close();
 
             const subs = t.subtasks || [];
+            const st = subStats(t);
             const canQueue = t.status !== 'COMPLETED' && !isQueued(t.id);
 
             $('#detailsContent').innerHTML = `
@@ -535,23 +571,34 @@
 
                     ${t.description ? `<p class="text-xs text-slate-300 bg-[#080b09] border border-[#1b261f] p-3 rounded-sm">${esc(t.description)}</p>` : ''}
 
-                    <div class="flex flex-wrap gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <button type="button" data-action="add-subtask" data-id="${esc(t.id)}" class="rounded-sm bg-[#bef264] text-[#080b09] px-3 py-1.5 text-xs font-bold">＋ Subtarefa</button>
                         ${canQueue ? `<button type="button" data-action="enqueue" data-id="${esc(t.id)}" class="rounded-sm border border-sky-800/70 text-sky-300 px-2.5 py-1.5 text-xs">Enfileirar</button>` : ''}
                         <button type="button" data-action="edit" data-id="${esc(t.id)}" class="rounded-sm border border-[#2b3c31] text-slate-200 px-2.5 py-1.5 text-xs">Editar</button>
+                        ${t.status !== 'COMPLETED' ? `<button type="button" data-action="complete-task" data-id="${esc(t.id)}" ${state.busy || st.pending > 0 ? 'disabled' : ''} title="${st.pending > 0 ? 'Finalize todas as subtarefas antes de concluir a tarefa.' : ''}" class="rounded-sm border border-[#bef264]/50 text-[#bef264] px-2.5 py-1.5 text-xs">${st.pending > 0 ? '🔒 Concluir tarefa' : '✓ Concluir tarefa'}</button>` : ''}
                     </div>
 
-                    <div class="space-y-1.5">
-                        <h3 class="text-xs font-semibold text-slate-400">Subtarefas (Lista Encadeada)</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-xs font-semibold text-slate-400">Subtarefas (Lista Encadeada)</h3>
+                            ${st.total > 0 ? `<span class="text-[11px] font-mono ${st.pending === 0 ? 'text-[#bef264]' : 'text-amber-300'}">${st.done}/${st.total} concluídas</span>` : ''}
+                        </div>
+                        ${st.pending > 0 ? `<p class="text-[11px] text-amber-300/90 bg-amber-950/30 border border-amber-800/40 rounded-sm px-2.5 py-1.5">A tarefa só pode ser finalizada após todas as subtarefas serem concluídas.</p>` : ''}
                         ${subs.length ? subs.map((s, idx) => `
-                            <div class="rounded-sm border border-[#2b3c31] bg-[#080b09] p-2.5 flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="font-mono text-[10px] px-1.5 py-0.5 border border-[#2b3c31] text-slate-400">${idx === 0 ? 'HEAD' : idx + 1}</span>
-                                    <span class="text-xs ${s.completed ? 'line-through text-slate-500' : 'text-[#e6ede6]'} truncate">${esc(s.title)}</span>
+                            <div class="rounded-sm border border-[#2b3c31] bg-[#080b09] p-2.5 flex items-start justify-between gap-2">
+                                <div class="flex items-start gap-2 min-w-0 flex-1">
+                                    <span class="font-mono text-[10px] px-1.5 py-0.5 border border-[#2b3c31] text-slate-400 shrink-0">${idx === 0 ? 'HEAD' : idx + 1}</span>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-xs ${s.completed ? 'line-through text-slate-500' : 'text-[#e6ede6]'} break-words">${esc(s.title)}</p>
+                                        ${s.description ? `<p class="text-[11px] text-slate-400 mt-0.5 break-words">${esc(s.description)}</p>` : ''}
+                                    </div>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
-                                    ${s.completed ? '<span class="text-xs font-mono text-[#bef264]">✓</span>' : `<button type="button" data-action="complete-subtask" data-task-id="${esc(t.id)}" data-subtask-id="${esc(s.id)}" class="rounded-sm border border-[#bef264]/50 px-2 py-0.5 text-[11px] text-[#bef264]">Concluir</button>`}
-                                    <button type="button" data-action="delete-subtask" data-task-id="${esc(t.id)}" data-subtask-id="${esc(s.id)}" class="rounded-sm border border-rose-900/60 px-1.5 py-0.5 text-[11px] text-rose-400">✕</button>
+                                    <button type="button" data-action="toggle-subtask" data-task-id="${esc(t.id)}" data-subtask-id="${esc(s.id)}" ${state.busy ? 'disabled' : ''} class="rounded-sm border ${s.completed ? 'border-amber-700/60 text-amber-300' : 'border-[#bef264]/50 text-[#bef264]'} px-2 py-0.5 text-[11px]">
+                                        ${s.completed ? '↺ Reabrir' : '✓ Concluir'}
+                                    </button>
+                                    <button type="button" data-action="edit-subtask" data-task-id="${esc(t.id)}" data-subtask-id="${esc(s.id)}" ${state.busy ? 'disabled' : ''} class="rounded-sm border border-[#2b3c31] hover:border-[#bef264] px-1.5 py-0.5 text-[11px] text-slate-300">✎</button>
+                                    <button type="button" data-action="delete-subtask" data-task-id="${esc(t.id)}" data-subtask-id="${esc(s.id)}" ${state.busy ? 'disabled' : ''} class="rounded-sm border border-rose-900/60 px-1.5 py-0.5 text-[11px] text-rose-400">✕</button>
                                 </div>
                             </div>
                         `).join('') : '<p class="text-xs text-slate-500 py-3 text-center border border-dashed border-[#2b3c31] rounded-sm">Nenhuma subtarefa.</p>'}
@@ -569,9 +616,10 @@
         async function refreshAll(silent = false) {
             if (!silent) { state.loading = true; renderAll(); }
             try {
-                const [tasks, queue] = await Promise.all([api.listTasks(), api.listQueue()]);
+                const [tasks, queue, heap] = await Promise.all([api.listTasks(), api.listQueue(), api.getHeap()]);
                 state.tasks = (tasks || []).map((t) => ({ ...t, subtasks: Array.isArray(t.subtasks) ? t.subtasks : [] }));
                 state.queue = queue || [];
+                state.heap = heap || [];
                 state.loading = false;
                 renderAll();
             } catch (err) {
@@ -587,7 +635,14 @@
             if (state.busy) return;
             state.busy = true;
             renderAll();
-            try { await fn(); } finally { state.busy = false; renderAll(); }
+            try {
+                await fn();
+            } catch (err) {
+                notify(err.message || 'Erro ao executar operação.', 'error');
+            } finally {
+                state.busy = false;
+                renderAll();
+            }
         }
 
         $('#refreshBtn').addEventListener('click', () => refreshAll());
@@ -623,6 +678,9 @@
             const f = $('#taskForm');
             f.reset();
             f.elements.taskId.value = '';
+            showDialogError('#taskFormError', '');
+            const completedOpt = f.elements.status.querySelector('option[value="COMPLETED"]');
+            if (completedOpt) completedOpt.disabled = false;
             $('#taskDialogTitle').textContent = 'Nova tarefa';
             $('#taskEditStatusWrap').classList.add('hidden');
             $('#autoEnqueueWrap').classList.remove('hidden');
@@ -668,11 +726,14 @@
                 const t = state.tasks.find((x) => x.id === Number(id));
                 if (!t) return;
                 const f = $('#taskForm');
+                showDialogError('#taskFormError', '');
                 f.elements.taskId.value = t.id;
                 f.elements.title.value = t.title;
                 f.elements.description.value = t.description || '';
                 f.elements.priority.value = t.priority;
                 f.elements.status.value = t.status;
+                const completedOpt = f.elements.status.querySelector('option[value="COMPLETED"]');
+                if (completedOpt) completedOpt.disabled = hasPendingSubtasks(t) && t.status !== 'COMPLETED';
                 $('#taskDialogTitle').textContent = `Editar tarefa #${t.id}`;
                 $('#taskEditStatusWrap').classList.remove('hidden');
                 $('#autoEnqueueWrap').classList.add('hidden');
@@ -683,7 +744,27 @@
                 if (!t) return;
                 const f = $('#subtaskForm');
                 f.reset();
+                showDialogError('#subtaskFormError', '');
                 f.elements.taskId.value = t.id;
+                f.elements.subtaskId.value = '';
+                $('#subtaskDialogTitle').textContent = 'Nova subtarefa';
+                $('#subtaskSubmitBtn').textContent = 'Adicionar';
+                $('#subtaskParentLabel').textContent = `#${t.id} — ${t.title}`;
+                $('#subtaskDialog').showModal();
+            } else if (action === 'edit-subtask') {
+                closeMenus();
+                const t = state.tasks.find((x) => x.id === Number(taskId));
+                const s = t?.subtasks?.find((x) => x.id === Number(subtaskId));
+                if (!t || !s) return;
+                const f = $('#subtaskForm');
+                f.reset();
+                showDialogError('#subtaskFormError', '');
+                f.elements.taskId.value = t.id;
+                f.elements.subtaskId.value = s.id;
+                f.elements.title.value = s.title;
+                f.elements.description.value = s.description || '';
+                $('#subtaskDialogTitle').textContent = `Editar subtarefa #${s.id}`;
+                $('#subtaskSubmitBtn').textContent = 'Salvar';
                 $('#subtaskParentLabel').textContent = `#${t.id} — ${t.title}`;
                 $('#subtaskDialog').showModal();
             } else if (action === 'enqueue') {
@@ -693,6 +774,12 @@
                     await refreshAll(true);
                     notify(`Tarefa #${id} enfileirada.`, 'success');
                 });
+            } else if (action === 'complete-task') {
+                await runBusy(async () => {
+                    await api.updateStatus(Number(id), 'COMPLETED');
+                    await refreshAll(true);
+                    notify(`Tarefa #${id} concluída.`, 'success');
+                });
             } else if (action === 'delete') {
                 closeMenus();
                 const t = state.tasks.find((x) => x.id === Number(id));
@@ -700,11 +787,18 @@
                 state.pendingDeleteId = t.id;
                 $('#confirmText').textContent = `Excluir a tarefa #${t.id} ("${t.title}")?`;
                 $('#confirmDialog').showModal();
-            } else if (action === 'complete-subtask') {
+            } else if (action === 'toggle-subtask') {
                 await runBusy(async () => {
-                    await api.completeSubtask(Number(taskId), Number(subtaskId));
+                    const updated = await api.toggleSubtask(Number(taskId), Number(subtaskId));
+                    const parentBefore = state.tasks.find((x) => x.id === Number(taskId));
                     await refreshAll(true);
-                    notify('Subtarefa concluída.', 'success');
+                    if (updated?.completed) {
+                        notify('Subtarefa concluída.', 'success');
+                    } else if (parentBefore?.status === 'COMPLETED') {
+                        notify('Subtarefa reaberta e tarefa retornada para Em execução.', 'info');
+                    } else {
+                        notify('Subtarefa reaberta.', 'info');
+                    }
                 });
             } else if (action === 'delete-subtask') {
                 await runBusy(async () => {
@@ -733,6 +827,7 @@
 
         $('#taskForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            showDialogError('#taskFormError', '');
             const fd = new FormData(e.currentTarget);
             const id = fd.get('taskId') ? Number(fd.get('taskId')) : null;
             const payload = {
@@ -745,6 +840,10 @@
 
             try {
                 if (id) {
+                    const existing = state.tasks.find((x) => x.id === id);
+                    if (payload.status === 'COMPLETED' && hasPendingSubtasks(existing)) {
+                        throw new Error('Não é possível concluir a tarefa enquanto houver subtarefas pendentes.');
+                    }
                     await api.updateTask(id, payload);
                 } else {
                     const created = await api.createTask(payload);
@@ -754,23 +853,32 @@
                 await refreshAll(true);
                 notify(id ? 'Tarefa atualizada.' : 'Tarefa criada.', 'success');
             } catch (err) {
+                showDialogError('#taskFormError', err.message);
                 notify(`Erro ao salvar: ${err.message}`, 'error');
             }
         });
 
         $('#subtaskForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            showDialogError('#subtaskFormError', '');
             const fd = new FormData(e.currentTarget);
             const taskId = Number(fd.get('taskId'));
+            const subtaskId = fd.get('subtaskId') ? Number(fd.get('subtaskId')) : null;
             const title = String(fd.get('title') || '').trim();
+            const description = String(fd.get('description') || '').trim();
             if (!taskId || !title) return;
             try {
-                await api.createSubtask(taskId, { title, description: String(fd.get('description') || '').trim() });
+                if (subtaskId) {
+                    await api.updateSubtask(taskId, subtaskId, { title, description });
+                } else {
+                    await api.createSubtask(taskId, { title, description });
+                }
                 $('#subtaskDialog').close();
                 await refreshAll(true);
-                notify('Subtarefa adicionada.', 'success');
+                notify(subtaskId ? 'Subtarefa atualizada.' : 'Subtarefa adicionada.', 'success');
             } catch (err) {
-                notify(`Erro ao adicionar: ${err.message}`, 'error');
+                showDialogError('#subtaskFormError', err.message);
+                notify(`Erro ao salvar subtarefa: ${err.message}`, 'error');
             }
         });
 

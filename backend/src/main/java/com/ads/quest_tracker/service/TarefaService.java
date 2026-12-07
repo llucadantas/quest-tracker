@@ -23,6 +23,12 @@ public class TarefaService {
     private final AtomicLong geradorId = new AtomicLong(0);
     private volatile Runnable aoAlterar;
 
+    public record EstruturaArvoreTarefas(
+            int tamanho,
+            int altura,
+            ArvoreAVL.NoEstruturaAVL<Tarefa> raiz
+    ) {}
+
     public TarefaService() {
         this(null);
     }
@@ -115,6 +121,12 @@ public class TarefaService {
     ) {
         Tarefa existente = obterTarefaPorId(id);
 
+        if (status == StatusTarefa.COMPLETED && existente.possuiSubtarefasPendentes()) {
+            throw new IllegalStateException(
+                    "Não é possível concluir a tarefa " + id + " enquanto houver subtarefas pendentes."
+            );
+        }
+
         boolean prioridadeAlterada = prioridade != null && prioridade != existente.obterPrioridade();
 
         if (titulo != null) {
@@ -149,6 +161,19 @@ public class TarefaService {
 
     public synchronized List<Tarefa> listarTodasTarefas() {
         return arvoreTarefas.emOrdem();
+    }
+
+    public synchronized EstruturaArvoreTarefas obterEstruturaArvore() {
+        return new EstruturaArvoreTarefas(
+                arvoreTarefas.tamanho(),
+                arvoreTarefas.altura(),
+                arvoreTarefas.exportarEstrutura()
+        );
+    }
+
+    public synchronized ArvoreAVL.ResultadoBuscaAVL<Tarefa> rastrearBuscaPorId(Long id) {
+        validarId(id);
+        return arvoreTarefas.buscarComRastreamento(tarefa -> id.compareTo(tarefa.obterId()));
     }
 
     public synchronized List<Tarefa> listarTarefasPendentes() {

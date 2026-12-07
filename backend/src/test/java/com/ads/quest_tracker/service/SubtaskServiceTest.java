@@ -1,6 +1,7 @@
 package com.ads.quest_tracker.service;
 
 import com.ads.quest_tracker.model.Prioridade;
+import com.ads.quest_tracker.model.StatusTarefa;
 import com.ads.quest_tracker.model.Subtarefa;
 import com.ads.quest_tracker.model.Tarefa;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,5 +71,72 @@ class SubtaskServiceTest {
                 () -> subtaskService.marcarSubtarefaComoConcluida(parentTask, 999L));
         assertThrows(IllegalArgumentException.class,
                 () -> subtaskService.marcarSubtarefaComoConcluida(parentTask, 0L));
+    }
+
+    @Test
+    @DisplayName("Deve editar título e descrição de subtarefa mantendo o estado atual")
+    void shouldUpdateSubtaskTitleAndDescription() {
+        subtaskService.adicionarSubtarefa(parentTask, new Subtarefa(1L, "Original", "Desc original"));
+        subtaskService.marcarSubtarefaComoConcluida(parentTask, 1L);
+
+        Subtarefa updated = subtaskService.atualizarSubtarefa(parentTask, 1L, "  Novo Título  ", "Nova descrição");
+
+        assertEquals("Novo Título", updated.obterTitulo());
+        assertEquals("Nova descrição", updated.obterDescricao());
+        assertTrue(updated.estaConcluida());
+
+        Subtarefa partial = subtaskService.atualizarSubtarefa(parentTask, 1L, null, "Apenas descrição");
+        assertEquals("Novo Título", partial.obterTitulo());
+        assertEquals("Apenas descrição", partial.obterDescricao());
+    }
+
+    @Test
+    @DisplayName("Deve alternar e reabrir subtarefa, mantendo conclusão manual da tarefa pai")
+    void shouldToggleAndReopenSubtasksAndKeepManualTaskCompletion() {
+        parentTask.definirStatus(StatusTarefa.IN_PROGRESS);
+        subtaskService.adicionarSubtarefa(parentTask, new Subtarefa(1L, "Etapa 1"));
+        subtaskService.adicionarSubtarefa(parentTask, new Subtarefa(2L, "Etapa 2"));
+
+        Subtarefa firstToggled = subtaskService.alternarConclusaoSubtarefa(parentTask, 1L);
+        assertTrue(firstToggled.estaConcluida());
+
+        Subtarefa secondToggled = subtaskService.alternarConclusaoSubtarefa(parentTask, 2L);
+        assertTrue(secondToggled.estaConcluida());
+        assertFalse(parentTask.possuiSubtarefasPendentes());
+        assertEquals(StatusTarefa.IN_PROGRESS, parentTask.obterStatus());
+
+        Subtarefa toggledBack = subtaskService.alternarConclusaoSubtarefa(parentTask, 2L);
+        assertFalse(toggledBack.estaConcluida());
+        assertTrue(parentTask.possuiSubtarefasPendentes());
+
+        subtaskService.marcarSubtarefaComoConcluida(parentTask, 2L);
+        parentTask.definirStatus(StatusTarefa.COMPLETED);
+
+        Subtarefa reopened = subtaskService.reabrirSubtarefa(parentTask, 1L);
+        assertFalse(reopened.estaConcluida());
+        assertEquals(StatusTarefa.IN_PROGRESS, parentTask.obterStatus());
+    }
+
+    @Test
+    @DisplayName("Deve remover subtarefa e validar erros nas novas operações")
+    void shouldRemoveSubtaskAndValidateErrorsOnUpdateToggleReopen() {
+        subtaskService.adicionarSubtarefa(parentTask, new Subtarefa(1L, "Etapa 1"));
+        assertTrue(subtaskService.removerSubtarefa(parentTask, 1L));
+        assertFalse(subtaskService.removerSubtarefa(parentTask, 1L));
+        assertTrue(subtaskService.listarSubtarefas(parentTask).isEmpty());
+
+        subtaskService.adicionarSubtarefa(parentTask, new Subtarefa(2L, "Etapa 2"));
+        assertThrows(IllegalArgumentException.class,
+                () -> subtaskService.atualizarSubtarefa(parentTask, 2L, "   ", "Desc"));
+        assertThrows(NoSuchElementException.class,
+                () -> subtaskService.atualizarSubtarefa(parentTask, 99L, "Titulo", "Desc"));
+        assertThrows(NoSuchElementException.class,
+                () -> subtaskService.alternarConclusaoSubtarefa(parentTask, 99L));
+        assertThrows(NoSuchElementException.class,
+                () -> subtaskService.reabrirSubtarefa(parentTask, 99L));
+        assertThrows(IllegalArgumentException.class,
+                () -> subtaskService.reabrirSubtarefa(parentTask, -1L));
+        assertThrows(NullPointerException.class,
+                () -> subtaskService.alternarConclusaoSubtarefa(null, 2L));
     }
 }

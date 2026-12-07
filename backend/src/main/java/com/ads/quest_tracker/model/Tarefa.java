@@ -106,6 +106,15 @@ public class Tarefa {
         return this.status == StatusTarefa.PENDING;
     }
 
+    public boolean possuiSubtarefasPendentes() {
+        for (Subtarefa subtarefa : subtarefas) {
+            if (!subtarefa.estaConcluida()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {

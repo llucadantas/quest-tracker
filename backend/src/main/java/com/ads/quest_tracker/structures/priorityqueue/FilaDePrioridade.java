@@ -19,6 +19,8 @@ public class FilaDePrioridade<T> {
 
     private record EntradaHeap<T>(T elemento, long sequencia) {}
 
+    public record NoHeap<T>(int indice, T elemento, long sequencia) {}
+
     @SuppressWarnings("unchecked")
     public FilaDePrioridade() {
         this((a, b) -> {
@@ -150,6 +152,19 @@ public class FilaDePrioridade<T> {
             ordenados.add(copia.remover());
         }
         return Collections.unmodifiableList(ordenados);
+    }
+
+    public List<NoHeap<T>> exportarHeap() {
+        if (estaVazia()) {
+            return Collections.emptyList();
+        }
+
+        List<NoHeap<T>> snapshot = new ArrayList<>(tamanho);
+        for (int i = 0; i < tamanho; i++) {
+            EntradaHeap<T> entrada = obterEntrada(i);
+            snapshot.add(new NoHeap<>(i, entrada.elemento(), entrada.sequencia()));
+        }
+        return Collections.unmodifiableList(snapshot);
     }
 
     private void subirNoHeap(int indice) {

@@ -1,6 +1,7 @@
 package com.ads.quest_tracker.service;
 
 import com.ads.quest_tracker.model.Prioridade;
+import com.ads.quest_tracker.model.Subtarefa;
 import com.ads.quest_tracker.model.Tarefa;
 import com.ads.quest_tracker.model.StatusTarefa;
 import org.junit.jupiter.api.BeforeEach;
@@ -87,5 +88,33 @@ class TaskServiceTest {
 
         List<Tarefa> pending = taskService.listarTarefasPendentes();
         assertEquals(List.of(t1, t4), pending);
+    }
+
+    @Test
+    @DisplayName("Deve impedir conclusão da tarefa enquanto houver subtarefas pendentes e permitir após todas concluídas")
+    void shouldBlockCompletionWhenSubtasksArePending() {
+        Tarefa task = taskService.cadastrarTarefa(10L, "Quest principal", "Original", Prioridade.MEDIUM, StatusTarefa.IN_PROGRESS);
+        Subtarefa sub1 = new Subtarefa(1L, "Etapa 1");
+        Subtarefa sub2 = new Subtarefa(2L, "Etapa 2");
+        task.obterSubtarefas().adicionar(sub1);
+        task.obterSubtarefas().adicionar(sub2);
+
+        sub1.marcarComoConcluida();
+
+        assertThrows(IllegalStateException.class,
+                () -> taskService.atualizarStatusTarefa(10L, StatusTarefa.COMPLETED));
+        assertThrows(IllegalStateException.class,
+                () -> taskService.atualizarTarefa(10L, "Alterado", "Nova desc", Prioridade.HIGH, StatusTarefa.COMPLETED));
+
+        assertEquals("Quest principal", task.obterTitulo());
+        assertEquals(Prioridade.MEDIUM, task.obterPrioridade());
+        assertEquals(StatusTarefa.IN_PROGRESS, task.obterStatus());
+
+        sub2.marcarComoConcluida();
+        Tarefa completed = taskService.atualizarStatusTarefa(10L, StatusTarefa.COMPLETED);
+        assertEquals(StatusTarefa.COMPLETED, completed.obterStatus());
+
+        Tarefa taskWithoutSubtasks = taskService.cadastrarTarefa(20L, "Sem etapas", "", Prioridade.LOW, StatusTarefa.PENDING);
+        assertEquals(StatusTarefa.COMPLETED, taskService.atualizarStatusTarefa(20L, StatusTarefa.COMPLETED).obterStatus());
     }
 }

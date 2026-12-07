@@ -1,9 +1,11 @@
 package com.ads.quest_tracker.controller;
 
+import com.ads.quest_tracker.dto.ArvoreAVLResponse;
+import com.ads.quest_tracker.dto.RastreamentoBuscaAVLResponse;
+import com.ads.quest_tracker.dto.TarefaResponse;
 import com.ads.quest_tracker.model.Prioridade;
 import com.ads.quest_tracker.model.StatusTarefa;
 import com.ads.quest_tracker.model.Tarefa;
-import com.ads.quest_tracker.dto.TarefaResponse;
 import com.ads.quest_tracker.service.TarefaService;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.http.HttpStatus;
@@ -52,6 +54,18 @@ public class TarefaController {
     @GetMapping
     public ResponseEntity<List<TarefaResponse>> listarTodasTarefas() {
         return ResponseEntity.ok(tarefaService.listarTodasTarefas().stream().map(TarefaResponse::de).toList());
+    }
+
+    // Exportar estrutura da árvore AVL (Modo Raio-X)
+    @GetMapping("/tree")
+    public ResponseEntity<ArvoreAVLResponse> obterEstruturaArvore() {
+        return ResponseEntity.ok(ArvoreAVLResponse.de(tarefaService.obterEstruturaArvore()));
+    }
+
+    // Rastrear caminho de busca na árvore AVL por ID
+    @GetMapping("/{id}/trace")
+    public ResponseEntity<RastreamentoBuscaAVLResponse> rastrearBuscaPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(RastreamentoBuscaAVLResponse.de(id, tarefaService.rastrearBuscaPorId(id)));
     }
 
     // Buscar tarefa por ID
