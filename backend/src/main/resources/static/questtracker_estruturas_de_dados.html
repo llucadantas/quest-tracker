@@ -3,70 +3,580 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>QuestTracker — Estruturas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QuestTracker — Modo Raio-X</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        :root { color-scheme: dark; }
         body {
-            background: #0b100d;
-            color: #e8eee8;
-            font-family: system-ui, sans-serif
+            background: #080b09;
+            background-image: linear-gradient(rgba(27, 38, 31, 0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(27, 38, 31, 0.22) 1px, transparent 1px);
+            background-size: 32px 32px;
+            color: #e6ede6;
+            font-family: "Manrope", system-ui, sans-serif;
         }
+        .font-mono { font-family: "DM Mono", ui-monospace, monospace; }
+        .hud-panel {
+            position: relative;
+            background: #0e1410;
+            border: 1px solid #1b261f;
+        }
+        .hud-panel::before, .hud-panel::after {
+            content: "";
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            pointer-events: none;
+        }
+        .hud-panel::before { top: -1px; left: -1px; border-top: 2px solid #486352; border-left: 2px solid #486352; }
+        .hud-panel::after { bottom: -1px; right: -1px; border-bottom: 2px solid #486352; border-right: 2px solid #486352; }
+        .hud-active::before { border-top-color: #bef264; border-left-color: #bef264; }
+        .hud-active::after { border-bottom-color: #bef264; border-right-color: #bef264; }
 
-        svg text {
-            font-family: ui-monospace, monospace
+        input, select {
+            background: #090d0a;
+            border: 1px solid #2b3c31;
+            border-radius: 2px;
+            padding: 0.45rem 0.7rem;
+            color: #e6ede6;
         }
+        input:focus, select:focus { outline: none; border-color: #bef264; }
+        button { cursor: pointer; transition: 0.15s ease; }
+        button:disabled { cursor: not-allowed; opacity: 0.4; }
+        svg text { font-family: "DM Mono", ui-monospace, monospace; }
     </style>
 </head>
 
-<body>
-    <header class="border-b border-[#1d2922] sticky top-0 bg-[#0b100d]/95">
-        <div class="max-w-6xl mx-auto p-4 flex justify-between items-center"><a class="font-bold text-xl text-lime-300"
-                href="/index.html">QuestTracker</a>
-            <nav class="flex gap-4 text-sm"><a class="text-slate-300 hover:text-lime-300"
-                    href="/index.html">Visão geral</a><a class="text-lime-300"
-                                                         href="questtracker_estruturas_de_dados.html">Estruturas</a></nav>
+<body class="min-h-screen flex flex-col selection:bg-[#bef264]/25 selection:text-[#bef264]">
+<!-- Cabeçalho Global -->
+<header class="border-b border-[#1b261f] sticky top-0 z-30 bg-[#080b09]/95 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex justify-between items-center gap-4">
+        <a class="font-bold text-lg tracking-tight text-[#e6ede6] flex items-center gap-2.5" href="/index.html">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="26" height="26" fill="none" aria-hidden="true">
+                <g transform="translate(32, 32)">
+                    <path d="M-24 -15 V-24 H-15 M15 -24 H24 V-15 M24 15 V24 H15 M-15 24 H-24 V15" stroke="#486352" stroke-width="2" />
+                    <circle r="18" stroke="#bef264" stroke-width="2.2" />
+                    <line x1="0" y1="-25" x2="0" y2="-7" stroke="#bef264" stroke-width="2.2" />
+                    <line x1="0" y1="7" x2="0" y2="25" stroke="#bef264" stroke-width="2.2" />
+                    <line x1="-25" y1="0" x2="-7" y2="0" stroke="#bef264" stroke-width="2.2" />
+                    <line x1="7" y1="0" x2="25" y2="0" stroke="#bef264" stroke-width="2.2" />
+                    <circle r="2.5" fill="#bef264" />
+                </g>
+            </svg>
+            <span>Quest<span class="text-[#bef264]">Tracker</span></span>
+        </a>
+
+        <nav class="flex items-center gap-6 text-sm font-medium">
+            <a class="text-slate-400 hover:text-[#e6ede6] py-4" href="/index.html">Workspace</a>
+            <a class="text-[#bef264] border-b-2 border-[#bef264] py-4" href="questtracker_estruturas_de_dados.html">Modo Raio-X</a>
+        </nav>
+    </div>
+</header>
+
+<main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+    <!-- Topo -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1b261f] pb-4">
+        <div>
+            <p class="text-[11px] font-mono uppercase tracking-widest text-[#bef264]">Laboratório das Estruturas</p>
+            <h1 class="text-2xl font-bold text-[#e6ede6] mt-0.5">Modo Raio-X</h1>
+            <p class="text-slate-400 text-xs mt-0.5">Inspeção em tempo real da Árvore AVL e do Max-Heap com os dados reais do backend.</p>
         </div>
-    </header>
-    <main class="max-w-6xl mx-auto p-5 md:p-8 space-y-6">
-        <div class="flex flex-wrap justify-between gap-4 items-end">
+
+        <div class="flex items-center gap-2">
+            <button id="reloadBtn" type="button" class="rounded-sm border border-[#2b3c31] bg-[#0e1410] hover:border-[#bef264] text-slate-200 px-3.5 py-2 text-xs font-medium">
+                ↻ Atualizar
+            </button>
+        </div>
+    </section>
+
+    <!-- Feedback Global -->
+    <div id="feedbackBanner" class="hidden rounded-sm border px-4 py-2.5 text-xs flex items-center justify-between gap-3" role="status">
+        <p id="feedbackText"></p>
+        <button id="feedbackClose" type="button" class="opacity-70 hover:opacity-100">✕</button>
+    </div>
+
+    <!-- Painel A: Árvore AVL -->
+    <section id="avlPanel" class="hud-panel hud-active rounded-sm p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#1b261f] pb-3.5">
             <div>
-                <p class="text-lime-300 text-xs uppercase tracking-widest">Dados carregados da API</p>
-                <h1 class="text-3xl font-bold mt-2">Árvore AVL de tarefas</h1>
-                <p class="text-slate-400 mt-2">Nós representam as tarefas registradas no QuestTracker.</p>
-            </div><button id="reload" class="rounded-lg border border-lime-700 px-4 py-2 text-lime-300">↻
-                Atualizar</button>
+                <div class="flex items-center gap-2">
+                    <h2 class="text-base font-bold text-[#e6ede6]">Painel A: Árvore AVL</h2>
+                    <span class="text-[11px] font-mono text-[#bef264] border border-[#bef264]/40 bg-[#bef264]/10 px-2 py-0.5 rounded-sm">GET /api/tasks/tree</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">Topologia exata em memória com altura (<code class="font-mono text-slate-300">h</code>), fator de balanceamento (<code class="font-mono text-slate-300">fb</code>) e simulador de busca $O(\log n)$.</p>
+            </div>
+
+            <form id="traceForm" class="flex flex-wrap items-center gap-2">
+                <input id="traceInput" type="number" min="1" placeholder="Rastrear busca por ID" class="w-48 text-xs h-8 font-mono" aria-label="Rastrear busca por ID">
+                <button type="submit" class="rounded-sm bg-[#bef264] hover:bg-[#d9f99d] text-[#080b09] px-3 h-8 text-xs font-bold">
+                    Rastrear O(log n)
+                </button>
+                <button id="clearTraceBtn" type="button" class="hidden rounded-sm border border-[#2b3c31] hover:border-slate-400 px-2.5 h-8 text-xs text-slate-300">
+                    Limpar
+                </button>
+            </form>
         </div>
-        <div id="notice" class="hidden rounded-lg border border-amber-700 bg-amber-950/50 p-3 text-amber-200"></div>
-        <section class="grid sm:grid-cols-3 gap-3">
-            <article class="rounded-xl border border-[#1d2922] bg-[#111914] p-4">
-                <p class="text-slate-400 text-sm">Nós</p><strong id="count" class="text-2xl">0</strong>
-            </article>
-            <article class="rounded-xl border border-[#1d2922] bg-[#111914] p-4">
-                <p class="text-slate-400 text-sm">Altura</p><strong id="height" class="text-2xl">0</strong>
-            </article>
-            <article class="rounded-xl border border-[#1d2922] bg-[#111914] p-4">
-                <p class="text-slate-400 text-sm">Percurso em ordem</p><strong class="text-sm text-lime-300">ID
-                    crescente</strong>
-            </article>
-        </section>
-        <section class="rounded-xl border border-[#1d2922] bg-[#111914] p-4 overflow-x-auto"><svg id="tree"
-                class="min-w-[700px] w-full" role="img" aria-label="Visualização da árvore AVL"></svg></section>
-        <section class="rounded-xl border border-[#1d2922] bg-[#111914] p-4">
-            <h2 class="text-lg font-semibold mb-3">Tarefas incluídas</h2>
-            <div id="items" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
-        </section>
-        <p class="text-xs text-slate-500">A API retorna as tarefas ordenadas por ID, mas não expõe os ponteiros dos nós.
-            O desenho monta uma árvore balanceada com todas as tarefas e não indica a topologia interna exata da AVL do
-            servidor.</p>
-    </main>
-    <script>
-        const $ = s => document.querySelector(s); const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); function setNotice(s = '') {const n = $('#notice'); n.textContent = s; n.classList.toggle('hidden', !s)}
-        function balanced(items) {if (!items.length) return null; const m = Math.floor(items.length / 2); return {task: items[m], left: balanced(items.slice(0, m)), right: balanced(items.slice(m + 1))}}
-        function height(n) {return n ? 1 + Math.max(height(n.left), height(n.right)) : 0}
-        function draw(root) {const svg = $('#tree'); if (!root) {svg.setAttribute('viewBox', '0 0 700 220'); svg.innerHTML = '<text x="350" y="110" text-anchor="middle" fill="#85968a">Nenhuma tarefa cadastrada.</text>'; return } const w = Math.max(700, Math.pow(2, height(root)) * 110), h = height(root) * 115 + 45; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); const nodes = []; function pos(n, depth, min, max) {if (!n) return; const x = (min + max) / 2, y = 55 + depth * 110; nodes.push({n, x, y}); pos(n.left, depth + 1, min, x); pos(n.right, depth + 1, x, max)} pos(root, 0, 0, w); let markup = ''; for (const {n, x, y} of nodes) {for (const child of [n.left, n.right]) if (child) {const c = nodes.find(v => v.n === child); markup += `<line x1="${x}" y1="${y + 23}" x2="${c.x}" y2="${c.y - 23}" stroke="#405447" stroke-width="2"/>`} } for (const {n, x, y} of nodes) {markup += `<g><rect x="${x - 45}" y="${y - 24}" width="90" height="48" rx="12" fill="#16211b" stroke="#c3f36b"/><text x="${x}" y="${y - 2}" text-anchor="middle" fill="#c3f36b" font-size="14">#${esc(n.task.id)}</text><text x="${x}" y="${y + 14}" text-anchor="middle" fill="#e8eee8" font-size="10">${esc(n.task.priority)}</text></g>`} svg.innerHTML = markup}
-        async function load() {setNotice(''); try {const response = await fetch('/api/tasks'); if (!response.ok) throw new Error(`Erro ${response.status}`); const tasks = await response.json(); tasks.sort((a, b) => a.id - b.id); const root = balanced(tasks); $('#count').textContent = tasks.length; $('#height').textContent = height(root); draw(root); $('#items').innerHTML = tasks.map(t => `<article class="rounded-lg border border-[#293a30] p-3"><span class="text-xs font-mono text-lime-300">#${esc(t.id)}</span><h3 class="font-semibold">${esc(t.title)}</h3><p class="text-xs text-slate-400">${esc(t.priority)} · ${esc(t.status)}</p></article>`).join('') || '<p class="text-slate-400">Nenhuma tarefa.</p>'} catch (error) {$('#count').textContent = '—'; $('#height').textContent = '—'; draw(null); $('#items').innerHTML = ''; setNotice(`Não foi possível carregar as tarefas da API: ${error.message}. Verifique se o backend está em execução.`)} } $('#reload').onclick = load; load();
-    </script>
+
+        <!-- Métricas AVL -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-sm border border-[#1b261f] bg-[#080b09] p-3">
+                <p class="text-[11px] text-slate-400">Nós na AVL</p>
+                <strong id="avlSize" class="text-lg font-mono text-[#e6ede6]">0</strong>
+            </div>
+            <div class="rounded-sm border border-[#1b261f] bg-[#080b09] p-3">
+                <p class="text-[11px] text-slate-400">Altura da Árvore</p>
+                <strong id="avlHeight" class="text-lg font-mono text-[#e6ede6]">0</strong>
+            </div>
+            <div class="rounded-sm border border-[#1b261f] bg-[#080b09] p-3">
+                <p class="text-[11px] text-slate-400">Nó Raiz</p>
+                <strong id="avlRoot" class="text-lg font-mono text-[#bef264]">—</strong>
+            </div>
+            <div class="rounded-sm border border-[#1b261f] bg-[#080b09] p-3">
+                <p class="text-[11px] text-slate-400">Comparações (Busca)</p>
+                <strong id="avlComparisons" class="text-lg font-mono text-sky-300">—</strong>
+            </div>
+        </div>
+
+        <!-- Resultado do Rastreamento -->
+        <div id="traceResultBox" class="hidden rounded-sm border border-[#2b3c31] bg-[#080b09] p-3.5 space-y-2"></div>
+
+        <!-- Diagrama AVL -->
+        <div id="avlCanvasWrap" class="border border-[#1b261f] bg-[#080b09] p-3 overflow-x-auto rounded-sm">
+            <svg id="avlSvg" class="min-w-[680px] w-full" role="img" aria-label="Diagrama da Árvore AVL"></svg>
+        </div>
+
+        <!-- Inspeção do nó selecionado -->
+        <div id="avlSelectedNodeBox" class="hidden rounded-sm border border-[#2b3c31] bg-[#080b09] p-3.5"></div>
+    </section>
+
+    <!-- Painel B: Fila de Prioridade / Max-Heap -->
+    <section id="heapPanel" class="hud-panel rounded-sm p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1b261f] pb-3.5">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h2 class="text-base font-bold text-[#e6ede6]">Painel B: Fila de Prioridade (Max-Heap)</h2>
+                    <span class="text-[11px] font-mono text-[#bef264] border border-[#bef264]/40 bg-[#bef264]/10 px-2 py-0.5 rounded-sm">GET /api/execution-queue/heap</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">Ordem exata do array interno (<code class="font-mono text-slate-300">0..n-1</code>) com desempate FIFO (<code class="font-mono text-slate-300">sequence</code>).</p>
+            </div>
+
+            <div class="inline-flex border border-[#2b3c31] bg-[#080b09] p-0.5 text-xs font-mono shrink-0">
+                <button type="button" data-heap-view="tree" class="heap-view-btn px-3 py-1">Árvore Binária</button>
+                <button type="button" data-heap-view="array" class="heap-view-btn px-3 py-1">Array em Memória</button>
+            </div>
+        </div>
+
+        <!-- Métricas Heap -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-sm border border-[#1b261f] bg-[#080b09] p-3">
+                <p class="text-[11px] text-slate-400">Elementos no Heap</p>
+                <strong id="heapSize" class="text-lg font-mono text-[#e6ede6]">0</strong>
+            </div>
+            <div class="rounded-sm border border-[#1b261f] bg-[#080b09] p-3">
+                <p class="text-[11px] text-slate-400">Topo do Heap [0]</p>
+                <strong id="heapTop" class="text-lg font-mono text-[#bef264]">—</strong>
+            </div>
+            <div class="rounded-sm border border-[#1b261f] bg-[#080b09] p-3">
+                <p class="text-[11px] text-slate-400">Ordenação</p>
+                <strong class="text-xs font-mono text-slate-200">URGENT &gt; HIGH &gt; MEDIUM &gt; LOW (+ FIFO)</strong>
+            </div>
+        </div>
+
+        <!-- Visão Árvore Binária do Heap -->
+        <div id="heapTreeWrap" class="border border-[#1b261f] bg-[#080b09] p-3 overflow-x-auto rounded-sm">
+            <svg id="heapSvg" class="min-w-[560px] w-full" role="img" aria-label="Árvore Binária do Max-Heap"></svg>
+        </div>
+
+        <!-- Visão Array em Memória -->
+        <div id="heapArrayWrap" class="hidden space-y-3"></div>
+    </section>
+</main>
+
+<script>
+    (() => {
+        const $ = (s) => document.querySelector(s);
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        const STATUS_LABELS = { PENDING: 'Pendente', IN_PROGRESS: 'Em execução', COMPLETED: 'Concluída' };
+        const PRIORITY_STROKE = {
+            URGENT: '#fb7185',
+            HIGH: '#fbbf24',
+            MEDIUM: '#38bdf8',
+            LOW: '#64748b'
+        };
+        const PRIORITY_CLS = {
+            URGENT: 'bg-rose-950/80 text-rose-300 border-rose-800/70',
+            HIGH: 'bg-amber-950/80 text-amber-300 border-amber-800/70',
+            MEDIUM: 'bg-sky-950/80 text-sky-300 border-sky-800/70',
+            LOW: 'bg-slate-900 text-slate-300 border-slate-700'
+        };
+
+        const state = {
+            heapView: 'tree',
+            treeData: { size: 0, height: 0, root: null },
+            heapData: [],
+            trace: null,
+            selectedAvlNode: null
+        };
+
+        async function req(url) {
+            const res = await fetch(url, { headers: { 'Content-Type': 'application/json' } });
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(data.message || data.error || `Erro ${res.status}`);
+            }
+            if (res.status === 204) return null;
+            const txt = await res.text();
+            return txt ? JSON.parse(txt) : null;
+        }
+
+        const api = {
+            getAvlTree: () => req('/api/tasks/tree'),
+            traceAvlSearch: (id) => req(`/api/tasks/${id}/trace`),
+            getHeap: () => req('/api/execution-queue/heap')
+        };
+
+        let timer = null;
+        function notify(msg, type = 'info') {
+            const banner = $('#feedbackBanner');
+            clearTimeout(timer);
+            if (!msg) return banner.classList.add('hidden');
+            const styles = {
+                success: 'border-[#bef264]/50 bg-[#bef264]/10 text-[#d9f99d]',
+                error: 'border-rose-600/70 bg-rose-950/70 text-rose-200',
+                info: 'border-amber-600/70 bg-amber-950/60 text-amber-200'
+            };
+            banner.className = `rounded-sm border px-4 py-2.5 text-xs flex items-center justify-between gap-3 ${styles[type]}`;
+            $('#feedbackText').textContent = msg;
+            banner.classList.remove('hidden');
+            if (type === 'success') timer = setTimeout(() => banner.classList.add('hidden'), 4000);
+        }
+
+        function renderHeapViewToggle() {
+            document.querySelectorAll('.heap-view-btn').forEach((btn) => {
+                const active = btn.dataset.heapView === state.heapView;
+                btn.className = active
+                    ? 'heap-view-btn px-3 py-1 font-bold bg-[#18241c] text-[#bef264]'
+                    : 'heap-view-btn px-3 py-1 text-slate-400 hover:text-slate-200';
+            });
+            $('#heapTreeWrap').classList.toggle('hidden', state.heapView !== 'tree');
+            $('#heapArrayWrap').classList.toggle('hidden', state.heapView !== 'array');
+        }
+
+        function describePathDirections(root, visitedIds) {
+            if (!root || !visitedIds?.length) return [];
+            const steps = [];
+            let current = root;
+            visitedIds.forEach((id, idx) => {
+                if (idx === 0) {
+                    steps.push(`Raiz #${id}`);
+                } else if (current?.left && current.left.value.id === id) {
+                    steps.push(`Esq #${id}`);
+                    current = current.left;
+                } else if (current?.right && current.right.value.id === id) {
+                    steps.push(`Dir #${id}`);
+                    current = current.right;
+                } else {
+                    steps.push(`#${id}`);
+                }
+            });
+            return steps;
+        }
+
+        function renderTraceBox() {
+            const box = $('#traceResultBox');
+            const clearBtn = $('#clearTraceBtn');
+            const t = state.trace;
+            if (!t) {
+                box.classList.add('hidden');
+                clearBtn.classList.add('hidden');
+                $('#avlComparisons').textContent = '—';
+                return;
+            }
+            clearBtn.classList.remove('hidden');
+            $('#avlComparisons').textContent = String(t.comparisons);
+            const pathSteps = describePathDirections(state.treeData.root, t.visitedIds);
+            const pathMarkup = pathSteps.length
+                ? pathSteps.map((s) => `<span class="font-mono text-[11px] px-2 py-0.5 rounded-sm border border-[#2b3c31] bg-[#0e1410] text-[#bef264]">${esc(s)}</span>`).join('<span class="text-slate-500 text-xs">→</span>')
+                : '<span class="text-xs text-slate-400">Árvore vazia (0 nós visitados)</span>';
+
+            box.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="font-mono font-bold ${t.found ? 'text-[#bef264]' : 'text-rose-400'}">
+                            ${t.found ? `✓ ID #${esc(t.targetId)} encontrado` : `✕ ID #${esc(t.targetId)} não encontrado`}
+                        </span>
+                        <span class="text-slate-400 font-mono">(${esc(t.comparisons)} comparação(ões))</span>
+                    </div>
+                    ${t.task ? `<span class="text-xs text-slate-300 font-mono">${esc(t.task.title)} · ${esc(t.task.priority)} · ${esc(STATUS_LABELS[t.task.status] || t.task.status)}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">${pathMarkup}</div>
+            `;
+            box.classList.remove('hidden');
+        }
+
+        function renderSelectedAvlNode() {
+            const box = $('#avlSelectedNodeBox');
+            const node = state.selectedAvlNode;
+            if (!node) {
+                box.classList.add('hidden');
+                return;
+            }
+            const t = node.value;
+            const subs = t.subtasks || [];
+            const done = subs.filter((s) => s.completed).length;
+            box.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono text-xs font-bold text-[#bef264]">#${esc(t.id)}</span>
+                        <strong class="text-sm text-[#e6ede6]">${esc(t.title)}</strong>
+                        <span class="rounded-sm border px-1.5 py-0.5 text-[10px] font-mono ${PRIORITY_CLS[t.priority] || ''}">${esc(t.priority)}</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-[11px] font-mono text-slate-400">
+                        <span>h=${esc(node.height)}</span>
+                        <span>fb=${esc(node.balanceFactor)}</span>
+                        <span>Status: ${esc(STATUS_LABELS[t.status] || t.status)}</span>
+                        <span>Subtarefas: ${done}/${subs.length}</span>
+                    </div>
+                </div>
+            `;
+            box.classList.remove('hidden');
+        }
+
+        function renderAvl() {
+            const { size, height, root } = state.treeData;
+            $('#avlSize').textContent = String(size ?? 0);
+            $('#avlHeight').textContent = String(height ?? 0);
+            $('#avlRoot').textContent = root?.value ? `#${root.value.id}` : '—';
+
+            const svg = $('#avlSvg');
+            if (!root) {
+                svg.setAttribute('viewBox', '0 0 680 180');
+                svg.innerHTML = '<text x="340" y="92" text-anchor="middle" fill="#64748b" font-size="12">Árvore AVL vazia. Cadastre uma tarefa no Workspace para visualizar os nós e o balanceamento.</text>';
+                renderTraceBox();
+                renderSelectedAvlNode();
+                return;
+            }
+
+            const treeHeight = Math.max(1, height || 1);
+            const width = Math.max(680, Math.pow(2, treeHeight - 1) * 145);
+            const svgHeight = treeHeight * 104 + 34;
+            svg.setAttribute('viewBox', `0 0 ${width} ${svgHeight}`);
+
+            const layoutNodes = [];
+            function layout(node, depth, minX, maxX) {
+                if (!node) return;
+                const x = (minX + maxX) / 2;
+                const y = 46 + depth * 102;
+                layoutNodes.push({ node, x, y });
+                layout(node.left, depth + 1, minX, x);
+                layout(node.right, depth + 1, x, maxX);
+            }
+            layout(root, 0, 0, width);
+
+            const visitedSet = new Set(state.trace?.visitedIds || []);
+            const targetId = state.trace?.found ? state.trace.targetId : null;
+
+            let edges = '';
+            let nodesMarkup = '';
+
+            for (const item of layoutNodes) {
+                const { node, x, y } = item;
+                for (const child of [node.left, node.right]) {
+                    if (!child) continue;
+                    const cPos = layoutNodes.find((p) => p.node === child);
+                    const inTraceEdge = visitedSet.has(node.value.id) && visitedSet.has(child.value.id);
+                    edges += `<line x1="${x}" y1="${y + 26}" x2="${cPos.x}" y2="${cPos.y - 26}" stroke="${inTraceEdge ? '#bef264' : '#2b3c31'}" stroke-width="${inTraceEdge ? 2.4 : 1.5}" />`;
+                }
+            }
+
+            for (const item of layoutNodes) {
+                const { node, x, y } = item;
+                const t = node.value;
+                const isTarget = targetId === t.id;
+                const isVisited = visitedSet.has(t.id);
+                const stroke = isTarget ? '#bef264' : isVisited ? '#38bdf8' : (PRIORITY_STROKE[t.priority] || '#35493d');
+                const fill = isTarget ? '#19291d' : isVisited ? '#0e1d26' : '#0e1410';
+                const shortTitle = t.title.length > 13 ? t.title.slice(0, 12) + '…' : t.title;
+                const fbText = node.balanceFactor > 0 ? `+${node.balanceFactor}` : String(node.balanceFactor);
+
+                nodesMarkup += `
+                    <g class="cursor-pointer" data-avl-id="${esc(t.id)}">
+                        <rect x="${x - 58}" y="${y - 26}" width="116" height="52" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${isTarget || isVisited ? 2.2 : 1.4}" />
+                        <text x="${x}" y="${y - 9}" text-anchor="middle" fill="${isTarget ? '#bef264' : '#e6ede6'}" font-size="11" font-weight="bold">#${esc(t.id)} · ${esc(t.priority)}</text>
+                        <text x="${x}" y="${y + 5}" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${esc(shortTitle)}</text>
+                        <text x="${x}" y="${y + 19}" text-anchor="middle" fill="#94a3b8" font-size="9">h=${esc(node.height)} | fb=${esc(fbText)}</text>
+                    </g>
+                `;
+            }
+
+            svg.innerHTML = edges + nodesMarkup;
+            renderTraceBox();
+            renderSelectedAvlNode();
+        }
+
+        function renderHeap() {
+            const heap = state.heapData || [];
+            $('#heapSize').textContent = String(heap.length);
+            $('#heapTop').textContent = heap[0]?.task ? `#${heap[0].task.id} (${heap[0].task.priority})` : '—';
+
+            const svg = $('#heapSvg');
+            const arrayWrap = $('#heapArrayWrap');
+
+            if (!heap.length) {
+                svg.setAttribute('viewBox', '0 0 560 150');
+                svg.innerHTML = '<text x="280" y="78" text-anchor="middle" fill="#64748b" font-size="12">Heap vazio. Enfileire tarefas no Workspace para inspecionar o array e a árvore binária.</text>';
+                arrayWrap.innerHTML = '<p class="text-xs text-slate-500 text-center py-8 border border-dashed border-[#2b3c31] rounded-sm">Heap vazio. Enfileire tarefas no Workspace para inspecionar o array em memória.</p>';
+                return;
+            }
+
+            // Árvore Binária
+            const depth = Math.floor(Math.log2(heap.length)) + 1;
+            const width = Math.max(560, Math.pow(2, depth - 1) * 140);
+            const height = depth * 96 + 34;
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+            const pos = heap.map((node, i) => {
+                const lvl = Math.floor(Math.log2(i + 1));
+                const nodes = Math.pow(2, lvl);
+                const idx = i - (nodes - 1);
+                return { x: (width / nodes) * (idx + 0.5), y: 42 + lvl * 94, node, i };
+            });
+
+            let edges = '';
+            let nodesMarkup = '';
+            pos.forEach((p, i) => {
+                [2 * i + 1, 2 * i + 2].forEach((c) => {
+                    if (c < pos.length) {
+                        edges += `<line x1="${p.x}" y1="${p.y + 24}" x2="${pos[c].x}" y2="${pos[c].y - 24}" stroke="#2b3c31" stroke-width="1.5" stroke-dasharray="3 2" />`;
+                    }
+                });
+                const isRoot = i === 0;
+                const t = p.node.task;
+                const shortTitle = t.title.length > 13 ? t.title.slice(0, 12) + '…' : t.title;
+                const stroke = isRoot ? '#bef264' : (PRIORITY_STROKE[t.priority] || '#35493d');
+
+                nodesMarkup += `
+                    <g>
+                        <rect x="${p.x - 58}" y="${p.y - 24}" width="116" height="48" rx="3" fill="${isRoot ? '#152119' : '#0e1410'}" stroke="${stroke}" stroke-width="${isRoot ? 2 : 1.3}" />
+                        <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" fill="${isRoot ? '#bef264' : '#e6ede6'}" font-size="10" font-weight="bold">[${esc(p.node.index)}] #${esc(t.id)} · ${esc(t.priority)}</text>
+                        <text x="${p.x}" y="${p.y + 6}" text-anchor="middle" fill="#cbd5e1" font-size="9.5">${esc(shortTitle)}</text>
+                        <text x="${p.x}" y="${p.y + 18}" text-anchor="middle" fill="#94a3b8" font-size="9">seq: ${esc(p.node.sequence)}</text>
+                    </g>
+                `;
+            });
+            svg.innerHTML = edges + nodesMarkup;
+
+            // Array em Memória
+            arrayWrap.innerHTML = `
+                <div class="flex flex-wrap gap-2.5">
+                    ${heap.map((node) => {
+                        const t = node.task;
+                        const leftIdx = 2 * node.index + 1;
+                        const rightIdx = 2 * node.index + 2;
+                        return `
+                            <article class="min-w-[180px] flex-1 sm:flex-none sm:w-56 rounded-sm border ${node.index === 0 ? 'border-[#bef264]/70 bg-[#131d16]' : 'border-[#2b3c31] bg-[#080b09]'} p-3 space-y-2">
+                                <div class="flex items-center justify-between text-[11px] font-mono">
+                                    <span class="px-1.5 py-0.5 rounded-sm ${node.index === 0 ? 'bg-[#bef264] text-[#080b09] font-bold' : 'border border-[#2b3c31] text-slate-300'}">[${esc(node.index)}]</span>
+                                    <span class="text-slate-400">seq: <strong class="text-sky-300">${esc(node.sequence)}</strong></span>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-mono text-xs text-[#bef264]">#${esc(t.id)}</span>
+                                        <span class="rounded-sm border px-1.5 py-0.5 text-[10px] font-mono ${PRIORITY_CLS[t.priority] || ''}">${esc(t.priority)}</span>
+                                    </div>
+                                    <p class="text-xs font-semibold text-[#e6ede6] truncate mt-1">${esc(t.title)}</p>
+                                </div>
+                                <div class="text-[10px] font-mono text-slate-500 border-t border-[#1b261f] pt-1.5 flex justify-between">
+                                    <span>esq: ${leftIdx < heap.length ? `[${leftIdx}]` : '—'}</span>
+                                    <span>dir: ${rightIdx < heap.length ? `[${rightIdx}]` : '—'}</span>
+                                </div>
+                            </article>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function findAvlNodeById(node, id) {
+            if (!node) return null;
+            if (node.value.id === id) return node;
+            return id < node.value.id ? findAvlNodeById(node.left, id) : findAvlNodeById(node.right, id);
+        }
+
+        function renderAll() {
+            renderHeapViewToggle();
+            renderAvl();
+            renderHeap();
+        }
+
+        async function loadAll() {
+            try {
+                const [treeData, heapData] = await Promise.all([
+                    api.getAvlTree(),
+                    api.getHeap()
+                ]);
+                state.treeData = treeData || { size: 0, height: 0, root: null };
+                state.heapData = heapData || [];
+                if (state.selectedAvlNode) {
+                    state.selectedAvlNode = findAvlNodeById(state.treeData.root, state.selectedAvlNode.value.id);
+                }
+                renderAll();
+            } catch (err) {
+                notify(`Erro ao carregar estruturas da API: ${err.message}`, 'error');
+            }
+        }
+
+        $('#reloadBtn').addEventListener('click', () => loadAll());
+        $('#feedbackClose').addEventListener('click', () => notify(''));
+
+        document.addEventListener('click', (e) => {
+            const hBtn = e.target.closest('.heap-view-btn');
+            if (hBtn) {
+                state.heapView = hBtn.dataset.heapView;
+                return renderHeapViewToggle();
+            }
+
+            const avlNodeEl = e.target.closest('[data-avl-id]');
+            if (avlNodeEl) {
+                const id = Number(avlNodeEl.dataset.avlId);
+                state.selectedAvlNode = findAvlNodeById(state.treeData.root, id);
+                renderSelectedAvlNode();
+            }
+        });
+
+        $('#traceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = Number($('#traceInput').value);
+            if (!Number.isInteger(id) || id <= 0) {
+                return notify('Informe um ID positivo válido para rastrear na AVL.', 'info');
+            }
+            try {
+                state.trace = await api.traceAvlSearch(id);
+                if (state.trace?.found) {
+                    state.selectedAvlNode = findAvlNodeById(state.treeData.root, id);
+                    notify(`Busca rastreada: #${id} encontrado em ${state.trace.comparisons} comparação(ões).`, 'success');
+                } else {
+                    notify(`ID #${id} não encontrado após ${state.trace?.comparisons ?? 0} comparação(ões).`, 'info');
+                }
+                renderAvl();
+            } catch (err) {
+                notify(`Erro ao rastrear busca: ${err.message}`, 'error');
+            }
+        });
+
+        $('#clearTraceBtn').addEventListener('click', () => {
+            state.trace = null;
+            $('#traceInput').value = '';
+            renderAvl();
+        });
+
+        loadAll();
+    })();
+</script>
 </body>
 
 </html>
